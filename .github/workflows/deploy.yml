@@ -111,7 +111,7 @@ jobs:
 
           HES_PORT: ${{ secrets.HES_PORT }}
           HES_ADDRESS: ${{ github.ref == 'refs/heads/staging' && secrets.STAGING_HES_ADDRESS || secrets.PROD_HES_ADDRESS }}
-          T_ADDRESS: ${{ secrets.T_ADDRESS }}
+          T_ADDRESS: "${{ secrets.T_ADDRESS }}"
           T_PORT: ${{ secrets.T_PORT }}
 
           ADMIN_API_VALUE: ${{ secrets.ADMIN_API_VALUE }}
