@@ -86,6 +86,40 @@ jobs:
         with:
           ssh-private-key: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
 
+      - name: Diagnose Staging SSH
+        if: github.ref == 'refs/heads/staging'
+        env:
+          SERVER_HOST: ${{ secrets.STAGING_SERVER_HOST }}
+          SSH_PORT: '22'
+        run: |
+          set +e
+          
+          echo "========== STAGING SSH DIAGNOSTICS =========="
+          
+          echo "Host: $SERVER_HOST"
+          echo "Port: $SSH_PORT"
+          
+          echo ""
+          echo "========== DNS =========="
+          
+          getent ahostsv4 "$SERVER_HOST"
+          
+          echo ""
+          echo "========== TCP CONNECTION =========="
+          
+          nc -vz -w 10 "$SERVER_HOST" "$SSH_PORT"
+          
+          echo ""
+          echo "========== SSH CONNECTION =========="
+          
+          ssh -vvv \
+            -o BatchMode=yes \
+            -o ConnectTimeout=10 \
+            -o StrictHostKeyChecking=no \
+            -p "$SSH_PORT" \
+            "$SERVER_HOST" exit
+          
+          echo "========== END DIAGNOSTICS =========="
       # =====================================================
       # DEPLOY STAGING OR PRODUCTION
       # =====================================================
