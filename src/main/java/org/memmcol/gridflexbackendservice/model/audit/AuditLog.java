@@ -7,9 +7,9 @@ import org.memmcol.gridflexbackendservice.model.customer.Customer;
 import org.memmcol.gridflexbackendservice.model.debit_credit_adjustment.DebitCreditAdjust;
 import org.memmcol.gridflexbackendservice.model.debt_setting.LiabilityCause;
 import org.memmcol.gridflexbackendservice.model.debt_setting.PercentageRange;
-import org.memmcol.gridflexbackendservice.model.manufacturer.Manufacturer;
 import org.memmcol.gridflexbackendservice.model.meter.Meter;
 import org.memmcol.gridflexbackendservice.model.billing.MeterReadingSheet;
+import org.memmcol.gridflexbackendservice.model.meterModel.MeterModel;
 import org.memmcol.gridflexbackendservice.model.node.*;
 import org.memmcol.gridflexbackendservice.model.tariff.Tariff;
 import org.memmcol.gridflexbackendservice.model.user.Organization;
@@ -59,7 +59,7 @@ public class AuditLog implements Serializable {
 
     private Meter createdMeter;
 
-    private Manufacturer manufacturer;
+    private MeterModel model;
 
     private LiabilityCause liabilityCause;
 
@@ -202,12 +202,12 @@ public class AuditLog implements Serializable {
         this.createdMeter = createdMeter;
     }
 
-    public Manufacturer getManufacturer() {
-        return manufacturer;
+    public MeterModel getModel() {
+        return model;
     }
 
-    public void setManufacturer(Manufacturer manufacturer) {
-        this.manufacturer = manufacturer;
+    public void setModel(MeterModel model) {
+        this.model = model;
     }
 
     public LiabilityCause getLiabilityCause() {

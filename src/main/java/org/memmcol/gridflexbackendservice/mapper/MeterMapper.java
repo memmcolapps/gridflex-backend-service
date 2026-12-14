@@ -8,8 +8,8 @@ import org.memmcol.gridflexbackendservice.model.debit_credit_adjustment.DebitCre
 import org.memmcol.gridflexbackendservice.model.debit_credit_adjustment.DebitCreditPayment;
 import org.memmcol.gridflexbackendservice.model.debt_setting.LiabilityCause;
 import org.memmcol.gridflexbackendservice.model.hes.ObisMapping;
-import org.memmcol.gridflexbackendservice.model.manufacturer.Manufacturer;
 import org.memmcol.gridflexbackendservice.model.meter.*;
+import org.memmcol.gridflexbackendservice.model.meterModel.MeterModel;
 import org.memmcol.gridflexbackendservice.model.node.RegionBhubServiceCenter;
 import org.memmcol.gridflexbackendservice.model.node.SubStationTransformerFeederLine;
 import org.memmcol.gridflexbackendservice.model.tariff.Tariff;
@@ -24,60 +24,56 @@ import java.util.UUID;
 public interface MeterMapper {
 
     @Insert("INSERT INTO meters " +
-            "(org_id, meter_number, sim_number, meter_category, meter_class, meter_manufacturer, meter_type, status, type, " +
-            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, created_at, updated_at, smart_status, meter_stage, " +
+            "(org_id, meter_number, sim_number, meter_category, meter_class, meter_model_id, meter_type, status, type, " +
+            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, tariff_type, dual_old_sgc, dual_new_sgc, dual_old_krn, dual_new_krn, dual_old_tariff_index, dual_new_tariff_index, created_at, updated_at, meter_stage, " +
             "region, root) " +
-            "VALUES (#{orgId}, #{meterNumber}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterManufacturer}, #{meterType}, #{status}, #{type}, " +
-            "#{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, #{newTariffIndex}, #{createdAt}, #{updatedAt}, #{smartStatus}, #{meterStage}, " +
+            "VALUES (#{orgId}, #{meterNumber}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterModelId}, #{meterType}, #{status}, #{type}, " +
+            "#{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, #{newTariffIndex}, #{tariffType}, #{dualOldSgc}, #{dualNewSgc}, #{dualOldKrn}, #{dualNewKrn}, #{dualOldTariffIndex}, #{dualNewTariffIndex}, #{createdAt}, #{updatedAt}, #{meterStage}, " +
             "#{region}, #{root})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertMeter(Meter request);
 
     @Insert("INSERT INTO meters " +
-            "(org_id, meter_number, sim_number, meter_category, meter_class, meter_manufacturer, meter_type, status, type, " +
-            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, created_at, updated_at, smart_status, meter_stage," +
+            "(org_id, meter_number, sim_number, meter_category, meter_class, meter_model_id, meter_type, status, type, " +
+            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, tariff_type, dual_old_sgc, dual_new_sgc, dual_old_krn, dual_new_krn, dual_old_tariff_index, dual_new_tariff_index, created_at, updated_at, meter_stage," +
             "region, root) " +
-            "VALUES (#{orgId}, #{meterNumber}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterManufacturer}, #{meterType}, #{status}, #{type}, " +
-            "#{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, #{newTariffIndex}, #{createdAt}, #{updatedAt}, #{smartStatus}, #{meterStage}," +
+            "VALUES (#{orgId}, #{meterNumber}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterModelId}, #{meterType}, #{status}, #{type}, " +
+            "#{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, #{newTariffIndex}, #{tariffType}, #{dualOldSgc}, #{dualNewSgc}, #{dualOldKrn}, #{dualNewKrn}, #{dualOldTariffIndex}, #{dualNewTariffIndex}, #{createdAt}, #{updatedAt}, #{meterStage}," +
             "#{region}, #{root})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertSingleBatchMeter(Meter request);
 
     @Insert("INSERT INTO meters_version " +
-            "(org_id, meter_number, sim_number, meter_category, meter_class, meter_manufacturer, meter_type, meter_stage, status, type, " +
-            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, created_at, updated_at, created_by, description, meter_id, smart_status," +
+            "(org_id, meter_number, sim_number, meter_category, meter_class, meter_model_id, meter_type, meter_stage, status, type, " +
+            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, tariff_type, dual_old_sgc, dual_new_sgc, dual_old_krn, dual_new_krn, dual_old_tariff_index, dual_new_tariff_index, created_at, updated_at, created_by, description, meter_id," +
             "account_number, node_id, customer_id, cin, dss, feeder, tariff, reason, region, root, service_center) " +
-            "VALUES (#{orgId}, #{meterNumber}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterManufacturer}, #{meterType}, #{meterStage}, #{status}, #{type}, " +
-            "#{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, #{newTariffIndex}, #{createdAt}, #{updatedAt}, #{createdBy}, #{description}, #{meterId}, " +
-            "#{smartStatus}, #{accountNumber}, #{nodeId}, #{customerId}, #{cin}, #{dss}, #{feeder}, #{tariff}, #{reason}, #{region}, #{root}, #{serviceCenter})")
+            "VALUES (#{orgId}, #{meterNumber}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterModelId}, #{meterType}, #{meterStage}, #{status}, #{type}, " +
+            "#{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, #{newTariffIndex}, #{tariffType}, #{dualOldSgc}, #{dualNewSgc}, #{dualOldKrn}, #{dualNewKrn}, #{dualOldTariffIndex}, #{dualNewTariffIndex}, #{createdAt}, #{updatedAt}, #{createdBy}, #{description}, #{meterId}, " +
+            "#{accountNumber}, #{nodeId}, #{customerId}, #{cin}, #{dss}, #{feeder}, #{tariff}, #{reason}, #{region}, #{root}, #{serviceCenter})")
 //    @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertMeterVersion(Meter request);
 
     @Insert("INSERT INTO meters_version " +
-            "(org_id, meter_number, sim_number, meter_category, meter_class, meter_manufacturer, meter_type, meter_stage, status, type, " +
-            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, created_at, updated_at, created_by, description, meter_id, smart_status," +
+            "(org_id, meter_number, sim_number, meter_category, meter_class, meter_model_id, meter_type, meter_stage, status, type, " +
+            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, tariff_type, dual_old_sgc, dual_new_sgc, dual_old_krn, dual_new_krn, dual_old_tariff_index, dual_new_tariff_index, created_at, updated_at, created_by, description, meter_id," +
             "account_number, node_id, customer_id, cin, dss, tariff, reason) " +
-            "VALUES (#{orgId}, #{meterNumber}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterManufacturer}, #{meterType}, #{meterStage}, #{status}, #{type}, " +
-            "#{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, #{newTariffIndex}, #{createdAt}, #{updatedAt}, #{createdBy}, #{description}, #{meterId}, " +
-            "#{smartStatus}, #{accountNumber}, #{nodeId}, #{customerId}, #{cin}, #{dss}, #{tariff}, #{reason})")
+            "VALUES (#{orgId}, #{meterNumber}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterModelId}, #{meterType}, #{meterStage}, #{status}, #{type}, " +
+            "#{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, #{newTariffIndex}, #{tariffType}, #{dualOldSgc}, #{dualNewSgc}, #{dualOldKrn}, #{dualNewKrn}, #{dualOldTariffIndex}, #{dualNewTariffIndex}, #{createdAt}, #{updatedAt}, #{createdBy}, #{description}, #{meterId}, " +
+            "#{accountNumber}, #{nodeId}, #{customerId}, #{cin}, #{dss}, #{tariff}, #{reason})")
 //    @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertSingleBatchMeterVersion(Meter request);
 
     @Insert("INSERT INTO meters " +
-            "(org_id, meter_number, sim_number, meter_category, meter_class, meter_manufacturer, meter_type, approve_status, status, customer_id, " +
-            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, energy_type, fixed_type, created_at, updated_at, type, activate_status) " +
-            "VALUES (#{orgId}, #{meterNumber}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterManufacturer}, #{meterType}, #{approveStatus}, #{status}, #{customerId}, " +
-            "#{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, #{newTariffIndex}, #{energyType}, #{fixedType}, #{createdAt}, #{updatedAt}, #{type}," +
+            "(org_id, meter_number, sim_number, meter_category, meter_class, meter_model_id, meter_type, approve_status, status, customer_id, " +
+            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, tariff_type, dual_old_sgc, dual_new_sgc, dual_old_krn, dual_new_krn, dual_old_tariff_index, dual_new_tariff_index, energy_type, fixed_type, created_at, updated_at, type, activate_status) " +
+            "VALUES (#{orgId}, #{meterNumber}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterModelId}, #{meterType}, #{approveStatus}, #{status}, #{customerId}, " +
+            "#{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, #{newTariffIndex}, #{tariffType}, #{dualOldSgc}, #{dualNewSgc}, #{dualOldKrn}, #{dualNewKrn}, #{dualOldTariffIndex}, #{dualNewTariffIndex}, #{energyType}, #{fixedType}, #{createdAt}, #{updatedAt}, #{type}," +
             "#{activateStatus})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     void insertVirtualMeter(Meter request);
 
-    @Insert("INSERT INTO md_meters_info " +
-            "(org_id, meter_id, ct_ratio_num, ct_ratio_denom, volt_ratio_num, volt_ratio_denom, multiplier, meter_rating, initial_reading, dial, latitude, longitude) " +
-            "VALUES (#{orgId}, #{meterId}, #{ctRatioNum}, #{ctRatioDenom}, #{voltRatioNum}, #{voltRatioDenom}, #{multiplier}, #{meterRating}, #{initialReading}, " +
-            "#{dial}, #{latitude}, #{longitude})")
-//    @Options(useGeneratedKeys = true, keyProperty = "id")
-    int insertMDMeterInfo(MDMeterInfo request);
+    // Legacy current-info persistence is disabled. Approval copies staged
+    // *_version records into meter_models instead.
 
 
     @Insert("INSERT INTO meter_assign_locations " +
@@ -105,33 +101,18 @@ public interface MeterMapper {
     @Insert("INSERT INTO md_meters_info_version " +
             "(org_id, meter_id, ct_ratio_num, ct_ratio_denom, volt_ratio_num, volt_ratio_denom, multiplier, meter_rating, initial_reading, dial, " +
             "latitude, longitude, created_by, description, meter_stage) " +
-            "VALUES (#{orgId}, #{meterId}, #{ctRatioNum}, #{ctRatioDenom}, #{voltRatioNum}, #{voltRatioDenom}, #{multiplier}, #{meterRating}, #{initialReading}, " +
-            "#{dial}, #{latitude}, #{longitude}, #{createdBy}, #{description}, #{meterStage})")
+            "VALUES (#{orgId}, #{meterId}, #{ctRationNumerator}, #{ctRationDenominator}, #{vtRationNumerator}, #{vtRationDenominator}, " +
+            "#{multiplier}, #{rating}, #{initialReading}, #{dial}, #{latitude}, #{longitude}, #{createdBy}, #{description}, #{meterStage})")
 //    @Options(useGeneratedKeys = true, keyProperty = "id")
-    int insertMDMeterInfoVersion(MDMeterInfo request);
+    int insertMDMeterInfoVersion(MeterModel request);
 
     @Insert("INSERT INTO smart_meter_info_version " +
             "(org_id, meter_id, meter_model, protocol, authentication, password, created_by, description, meter_stage) " +
             "VALUES (#{orgId}, #{meterId}, #{meterModel}, #{protocol}, #{authentication}, #{password}, #{createdBy}, #{description}, #{meterStage})")
-    int insertSmartMeterInfoVersion(SmartMeterInfo smartMeter);
+    int insertSmartMeterInfoVersion(MeterModel smartMeter);
 
-    @Insert("INSERT INTO smart_meter_info " +
-            "(org_id, meter_id, meter_model, protocol, authentication, password) " +
-            "VALUES (#{orgId}, #{meterId}, #{meterModel}, #{protocol}, #{authentication}, #{password})")
-    int insertSmartMeterInfo(SmartMeterInfo smartMeter);
-
-
-    @Update("UPDATE smart_meter_info SET meter_model = #{meterModel}, protocol = #{protocol}, authentication = #{authentication}, " +
-            "password = #{password} WHERE meter_id = #{meterId}")
-    int updateSmartMeterInfo(SmartMeterInfo smartMeter);
-
-
-    @Insert("INSERT INTO md_meters_info " +
-            "(org_id, meter_id, ct_ratio_num, ct_ratio_denom, volt_ratio_num, volt_ratio_denom, multiplier, meter_rating, initial_reading, dial, latitude, longitude, created_at, updated_at) " +
-            "VALUES (#{orgId}, #{meterId}, #{ctRatioNum}, #{ctRatioDenom}, #{voltRatioNum}, #{voltRatioDenom}, #{multiplier}, #{meterRating}, #{initialReading}, " +
-            "#{dial}, #{latitude}, #{longitude}, #{createdAt}, #{updatedAt})")
-    @Options(useGeneratedKeys = true, keyProperty = "id")
-    void insertVirtualMDMeterInfo(MDMeterInfo request);
+    // Legacy insert/update methods for md_meters_info and smart_meter_info are
+    // intentionally disabled; the source classes and tables remain during cutover.
 
     @Select("SELECT * FROM meters WHERE id = #{meterId} " +
             "AND (node_id = #{nodeId} OR service_center = #{nodeId} " +
@@ -150,14 +131,21 @@ public interface MeterMapper {
             @Result(property = "nodeId", column = "node_id"),
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "simNumber", column = "sim_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -169,14 +157,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -208,14 +192,21 @@ public interface MeterMapper {
             @Result(property = "nodeId", column = "node_id"),
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "simNumber", column = "sim_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -227,14 +218,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -265,14 +252,21 @@ public interface MeterMapper {
             @Result(property = "nodeId", column = "node_id"),
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "simNumber", column = "sim_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -284,14 +278,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -357,17 +347,24 @@ public interface MeterMapper {
             @Result(property = "assetId", column = "asset_id"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "nodeId", column = "node_id"),
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "simNumber", column = "sim_number"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "meterStage", column = "meter_stage"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -388,7 +385,7 @@ public interface MeterMapper {
             @Result(property = "debitCreditAdjustVersionInfo", column = "meter_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getDebitAdjustmentByIdVersion"))
 
-//            @Result(property = "manufacturer", column = "meter_manufacturer",
+//            @Result(property = "manufacturer", column = "meter_model_id",
 //                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer"))
     })
     Meter findByIdVersion(UUID meterId, UUID orgId, UUID nodeId);
@@ -409,17 +406,24 @@ public interface MeterMapper {
             @Result(property = "assetId", column = "asset_id"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "nodeId", column = "node_id"),
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "simNumber", column = "sim_number"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "meterStage", column = "meter_stage"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -440,7 +444,7 @@ public interface MeterMapper {
             @Result(property = "debitCreditAdjustVersionInfo", column = "meter_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getDebitAdjustmentByIdVersion"))
 
-//            @Result(property = "manufacturer", column = "meter_manufacturer",
+//            @Result(property = "manufacturer", column = "meter_model_id",
 //                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer"))
     })
     Meter findByIdApproveVersion(UUID meterId, UUID orgId, UUID nodeId);
@@ -480,13 +484,20 @@ public interface MeterMapper {
             @Result(property = "nodeId", column = "node_id"),
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "simNumber", column = "sim_number"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "meterStage", column = "meter_stage"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -505,7 +516,7 @@ public interface MeterMapper {
             @Result(property = "smartMeterInfo", column = "meter_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeterVersion"))
 
-//            @Result(property = "manufacturer", column = "meter_manufacturer",
+//            @Result(property = "manufacturer", column = "meter_model_id",
 //                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer"))
     })
     Meter findByNameVersion(String meterNumber, UUID orgId);
@@ -522,12 +533,19 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -539,14 +557,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "meter_id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -600,6 +614,14 @@ public interface MeterMapper {
             " <if test='dss != null'> dss = #{dss}, </if>",
             " <if test='cin != null'> cin = #{cin}, </if>",
             " <if test='tariff != null'> tariff = #{tariff}, </if>",
+            // Unconditional: keeps tariff_type / dual_* in step with the approved version row.
+            " tariff_type = #{tariffType}, ",
+            " dual_old_sgc = #{dualOldSgc}, ",
+            " dual_new_sgc = #{dualNewSgc}, ",
+            " dual_old_krn = #{dualOldKrn}, ",
+            " dual_new_krn = #{dualNewKrn}, ",
+            " dual_old_tariff_index = #{dualOldTariffIndex}, ",
+            " dual_new_tariff_index = #{dualNewTariffIndex}, ",
             " updated_at = #{updatedAt}, ",
 
             "</set>",
@@ -626,7 +648,15 @@ public interface MeterMapper {
             " <if test='newKrn != null'> new_krn = #{newKrn}, </if>",
             " <if test='oldTariffIndex != null'> old_tariff_index = #{oldTariffIndex}, </if>",
             " <if test='newTariffIndex != null'> new_tariff_index = #{newTariffIndex}, </if>",
-            " <if test='meterManufacturer != null'> meter_manufacturer = #{meterManufacturer}, </if>",
+            // Unconditional: a 'single' meter must be able to persist its auto-nulled dual_* fields.
+            " tariff_type = #{tariffType}, ",
+            " dual_old_sgc = #{dualOldSgc}, ",
+            " dual_new_sgc = #{dualNewSgc}, ",
+            " dual_old_krn = #{dualOldKrn}, ",
+            " dual_new_krn = #{dualNewKrn}, ",
+            " dual_old_tariff_index = #{dualOldTariffIndex}, ",
+            " dual_new_tariff_index = #{dualNewTariffIndex}, ",
+            " <if test='meterModelId != null'> meter_model_id = #{meterModelId}, </if>",
             " updated_at = #{updatedAt}, ",
 
             "</set>",
@@ -656,7 +686,15 @@ public interface MeterMapper {
             " <if test='newKrn != null'> new_krn = #{newKrn}, </if>",
             " <if test='oldTariffIndex != null'> old_tariff_index = #{oldTariffIndex}, </if>",
             " <if test='newTariffIndex != null'> new_tariff_index = #{newTariffIndex}, </if>",
-            " <if test='meterManufacturer != null'> meter_manufacturer = #{meterManufacturer}, </if>",
+            // Unconditional: a 'single' meter must be able to persist its auto-nulled dual_* fields.
+            " tariff_type = #{tariffType}, ",
+            " dual_old_sgc = #{dualOldSgc}, ",
+            " dual_new_sgc = #{dualNewSgc}, ",
+            " dual_old_krn = #{dualOldKrn}, ",
+            " dual_new_krn = #{dualNewKrn}, ",
+            " dual_old_tariff_index = #{dualOldTariffIndex}, ",
+            " dual_new_tariff_index = #{dualNewTariffIndex}, ",
+            " <if test='meterModelId != null'> meter_model_id = #{meterModelId}, </if>",
             " updated_at = #{updatedAt}, ",
 
             "</set>",
@@ -694,7 +732,7 @@ public interface MeterMapper {
             "sim_number = #{simNumber}, " +
             "meter_category = #{meterCategory}, " +
             "meter_class = #{meterClass}, " +
-//            "meter_manufacturer = #{meterManufacturer}, " +
+//            "meter_model_id = #{meterManufacturer}, " +
             "meter_type = #{meterType}, " +
             "meter_stage = #{meterStage}, " +
             "status = #{status}, " +
@@ -703,13 +741,20 @@ public interface MeterMapper {
             "tariff = #{tariff}, " +
             "meter_number = #{meterNumber}, " +
             "type = #{type}, " +
-            "smart_status = #{smartStatus}, " +
+//            "smart_status = #{smartStatus}, " +
             "old_sgc = #{oldSgc}, " +
             "new_sgc = #{newSgc}, " +
             "old_krn = #{oldKrn}, " +
             "new_krn = #{newKrn}, " +
             "old_tariff_index = #{oldTariffIndex}, " +
             "new_tariff_index = #{newTariffIndex}, " +
+            "tariff_type = #{tariffType}, " +
+            "dual_old_sgc = #{dualOldSgc}, " +
+            "dual_new_sgc = #{dualNewSgc}, " +
+            "dual_old_krn = #{dualOldKrn}, " +
+            "dual_new_krn = #{dualNewKrn}, " +
+            "dual_old_tariff_index = #{dualOldTariffIndex}, " +
+            "dual_new_tariff_index = #{dualNewTariffIndex}, " +
             "updated_at = #{updatedAt}, " +
             "account_number = NULL, " +
             "dss = #{dss}, " +
@@ -733,27 +778,41 @@ public interface MeterMapper {
             "meter_stage IN ('Pending-created','Pending-edited','Pending-allocated', 'Pending-assigned', 'Pending-detached', 'Pending-migrated', 'Assign-edited')")
     int updateSmartMeterInfoVersion(String meterStage, UUID meterId, UUID orgId, UUID approveBy);
 
-    @Update({
-            "UPDATE md_meters_info SET",
-            " ct_ratio_num = #{ctRatioNum},",
-            " ct_ratio_denom = #{ctRatioDenom},",
-            " volt_ratio_num = #{voltRatioNum},",
-            " volt_ratio_denom = #{voltRatioDenom},",
-            " multiplier = #{multiplier},",
-            " meter_rating = #{meterRating},",
-            " initial_reading = #{initialReading},",
-            " dial = #{dial},",
-            " latitude = #{latitude},",
-            " longitude = #{longitude}",
-            "WHERE meter_id = #{meterId} AND org_id = #{orgId}"
-    })
-    int updateMDMeterInfo(MDMeterInfo request);
+    // Legacy current-info update mapper is intentionally disabled.
 
     @Update("UPDATE md_meters_info_version SET meter_stage = #{meterStage}, approve_by = #{approveBy} " +
             "WHERE meter_id = #{meterId} AND org_id = #{orgId} AND " +
             "meter_stage IN ('Pending-created','Pending-edited','Pending-allocated', " +
             "'Pending-assigned', 'Pending-detached', 'Pending-migrated', 'Assign-edited')")
-    int approveMDMeterInfoVersion(MDMeterInfo request);
+    int approveMDMeterInfoVersion(MeterModel request);
+
+    @Update("""
+            UPDATE meter_models mm
+               SET ct_ration_numerator = NULLIF(BTRIM(v.ct_ratio_num), '')::numeric,
+                   ct_ration_denominator = NULLIF(BTRIM(v.ct_ratio_denom), '')::numeric,
+                   vt_ration_numerator = NULLIF(BTRIM(v.volt_ratio_num), '')::numeric,
+                   vt_ration_denominator = NULLIF(BTRIM(v.volt_ratio_denom), '')::numeric,
+                   multiplier = NULLIF(BTRIM(v.multiplier), '')::numeric,
+                   rating = NULLIF(BTRIM(v.meter_rating), '')::numeric,
+                   initial_reading = NULLIF(BTRIM(v.initial_reading), '')::numeric,
+                   dial = v.dial,
+                   latitude = NULLIF(BTRIM(v.latitude), '')::numeric,
+                   longitude = NULLIF(BTRIM(v.longitude), '')::numeric,
+                   updated_at = CURRENT_TIMESTAMP
+              FROM meters m
+              JOIN LATERAL (
+                    SELECT v.*
+                      FROM md_meters_info_version v
+                     WHERE v.meter_id = m.id
+                       AND v.org_id = m.org_id
+                     ORDER BY m.created_at DESC, v.id DESC
+                     LIMIT 1
+              ) v ON TRUE
+             WHERE m.id = #{meterId}
+               AND m.org_id = #{orgId}
+               AND mm.id = m.meter_model_id
+            """)
+    int applyMDMeterModelVersion(UUID meterId, UUID orgId);
 
     @Update("UPDATE meter_assign_locations_version SET meter_stage = 'Aprroved', approve_by = #{approveBy} " +
             "WHERE meter_id = #{meterId} AND org_id = #{orgId} AND " +
@@ -790,9 +849,9 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
@@ -800,6 +859,13 @@ public interface MeterMapper {
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -811,14 +877,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "regionInfo", column = "region",
@@ -856,9 +918,9 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
@@ -866,6 +928,13 @@ public interface MeterMapper {
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -877,14 +946,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "regionInfo", column = "region",
@@ -920,9 +985,9 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
@@ -930,6 +995,13 @@ public interface MeterMapper {
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -941,14 +1013,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -976,9 +1044,9 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
@@ -986,6 +1054,13 @@ public interface MeterMapper {
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -997,14 +1072,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -1034,15 +1105,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1058,7 +1136,7 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfoVersion")),
             @Result(property = "paymentMode", column = "meter_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentModeVersion")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
             @Result(property = "smartMeterInfo", column = "meter_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeterVersion"))
@@ -1126,15 +1204,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1142,12 +1227,8 @@ public interface MeterMapper {
             @Result(property = "newTariffIndex", column = "new_tariff_index"),
             @Result(property = "createdAt", column = "created_at"),
             @Result(property = "updatedAt", column = "updated_at"),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "debitCreditAdjustInfo", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getDebitAdjustmentById")),
             @Result(property = "mdMeterVersionInfo", column = "id",
@@ -1189,15 +1270,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1209,14 +1297,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -1264,15 +1348,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1284,14 +1375,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -1360,15 +1447,22 @@ public interface MeterMapper {
             @Result(property = "nodeId", column = "node_id"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1380,14 +1474,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -1437,15 +1527,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1457,14 +1554,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -1505,15 +1598,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1525,16 +1625,12 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
             @Result(property = "nodeInfo", column = "node_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getNodeInfo")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "feederInfo", column = "feeder",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getFeederDss")),
             @Result(property = "dssInfo", column = "dss",
@@ -1574,15 +1670,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1594,16 +1697,12 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
             @Result(property = "nodeInfo", column = "node_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getNodeInfo")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "feederInfo", column = "feeder",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getFeederDss")),
             @Result(property = "dssInfo", column = "dss",
@@ -1639,15 +1738,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1659,14 +1765,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "nodeInfo", column = "node_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getNodeInfo")),
             @Result(property = "feederInfo", column = "feeder",
@@ -1705,15 +1807,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1725,14 +1834,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "nodeInfo", column = "node_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getNodeInfo")),
             @Result(property = "feederInfo", column = "feeder",
@@ -1783,15 +1888,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1807,7 +1919,7 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfoVersion")),
             @Result(property = "paymentMode", column = "meter_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentModeVersion")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
             @Result(property = "smartMeterInfo", column = "meter_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeterVersion")),
@@ -1852,15 +1964,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1876,7 +1995,7 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfoVersion")),
             @Result(property = "paymentMode", column = "meter_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentModeVersion")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
             @Result(property = "smartMeterInfo", column = "meter_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeterVersion")),
@@ -1923,12 +2042,19 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -1940,14 +2066,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "feederInfo", column = "feeder",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getFeederDss")),
             @Result(property = "dssInfo", column = "dss",
@@ -1961,16 +2083,17 @@ public interface MeterMapper {
     @Update("UPDATE meters SET status = #{status} WHERE org_id = #{orgId} AND id = #{meterId}")
     int changeState(UUID meterId, String status, UUID orgId);
 
-    @Select("SELECT * FROM manufacturers WHERE org_id = #{orgId}")
+    @Select("SELECT * FROM meter_models WHERE org_id = #{orgId} ORDER BY created_at DESC")
     @Results({
             @Result(property = "orgId", column = "org_id"),
-            @Result(property = "manufacturerId", column = "manufacturer_id"),
-            @Result(property = "contactPerson", column = "contact_person"),
-            @Result(property = "phoneNo", column = "phone_no"),
+//            @Result(property = "manufacturer", column = "manufacturer"),
+            @Result(property = "meterModel", column = "meter_model"),
+            @Result(property = "meterClass", column = "meter_class"),
+            @Result(property = "serialNo", column = "serial_no"),
             @Result(property = "createdAt", column = "created_at"),
             @Result(property = "updatedAt", column = "updated_at")
     })
-    List<Manufacturer> getManufacturers(UUID orgId);
+    List<MeterModel> getManufacturers(UUID orgId);
 
 
     @Select("SELECT * FROM customers WHERE customer_id = #{customerId} AND org_id = #{orgId} AND (status = 'Active' OR status = 'Inactive')")
@@ -2053,36 +2176,42 @@ public interface MeterMapper {
     })
     PaymentMode getPaymentModeVersion(UUID meterId);
 
-    @Select("SELECT * FROM md_meters_info WHERE meter_id = #{meterId}")
-    @Results({
-            @Result(property = "orgId", column = "org_id"),
-            @Result(property = "meterId", column = "meter_id"),
-            @Result(property = "ctRatioNum", column = "ct_ratio_num"),
-            @Result(property = "ctRatioDenom", column = "ct_ratio_denom"),
-            @Result(property = "voltRatioNum", column = "volt_ratio_num"),
-            @Result(property = "voltRatioDenom", column = "volt_ratio_denom"),
-            @Result(property = "meterRating", column = "meter_rating"),
-            @Result(property = "initialReading", column = "initial_reading")
-    })
-    MDMeterInfo getMDMeterInfo(UUID meterId);
+//    @Select("SELECT * FROM md_meters_info WHERE meter_id = #{meterId}")
+//    @Results({
+//            @Result(property = "orgId", column = "org_id"),
+//            @Result(property = "meterId", column = "meter_id"),
+//            @Result(property = "ctRatioNum", column = "ct_ratio_num"),
+//            @Result(property = "ctRatioDenom", column = "ct_ratio_denom"),
+//            @Result(property = "voltRatioNum", column = "volt_ratio_num"),
+//            @Result(property = "voltRatioDenom", column = "volt_ratio_denom"),
+//            @Result(property = "meterRating", column = "meter_rating"),
+//            @Result(property = "initialReading", column = "initial_reading")
+//    })
+//    MDMeterInfo getMDMeterInfo(UUID meterId);
 
     @Select("SELECT * FROM md_meters_info_version WHERE meter_id = #{meterId} AND " +
             "meter_stage IN ('Pending-created','Pending-edited','Pending-allocated'," +
             "'Pending-assigned','Pending-detached','Pending-migrated', 'Assign-edited')")
     @Results({
+            @Result(property = "id", column = "id"),
             @Result(property = "orgId", column = "org_id"),
             @Result(property = "meterId", column = "meter_id"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "ctRatioNum", column = "ct_ratio_num"),
-            @Result(property = "ctRatioDenom", column = "ct_ratio_denom"),
-            @Result(property = "voltRatioNum", column = "volt_ratio_num"),
-            @Result(property = "voltRatioDenom", column = "volt_ratio_denom"),
-            @Result(property = "meterRating", column = "meter_rating"),
+            @Result(property = "ctRationNumerator", column = "ct_ratio_num"),
+            @Result(property = "ctRationDenominator", column = "ct_ratio_denom"),
+            @Result(property = "vtRationNumerator", column = "volt_ratio_num"),
+            @Result(property = "vtRationDenominator", column = "volt_ratio_denom"),
+            @Result(property = "multiplier", column = "multiplier"),
+            @Result(property = "rating", column = "meter_rating"),
             @Result(property = "initialReading", column = "initial_reading"),
+            @Result(property = "dial", column = "dial"),
+            @Result(property = "longitude", column = "longitude"),
+            @Result(property = "latitude", column = "latitude"),
             @Result(property = "createdBy", column = "created_by"),
-            @Result(property = "approveBy", column = "approve_by")
+            @Result(property = "approveBy", column = "approve_by"),
+            @Result(property = "description", column = "description")
     })
-    MDMeterInfo getMDMeterInfoVersion(UUID meterId);
+    MeterModel getMDMeterInfoVersion(UUID meterId);
 
     @Select("SELECT * FROM smart_meter_info_version WHERE meter_id = #{meterId} AND " +
             "meter_stage IN ('Pending-created','Pending-edited','Pending-allocated'," +
@@ -2096,61 +2225,77 @@ public interface MeterMapper {
             @Result(property = "createdBy", column = "created_by"),
             @Result(property = "approveBy", column = "approve_by"),
     })
-    SmartMeterInfo getSmartMeterVersion(UUID meterId);
+    MeterModel getSmartMeterVersion(UUID meterId);
 
-    @Select("SELECT * FROM smart_meter_info WHERE meter_id = #{meterId}")
+//    @Select("SELECT * FROM smart_meter_info WHERE meter_id = #{meterId}")
+//    @Results({
+//            @Result(property = "orgId", column = "org_id"),
+//            @Result(property = "meterId", column = "meter_id"),
+//            @Result(property = "meterModel", column = "meter_model"),
+//    })
+//    SmartMeterInfo getSmartMeter(UUID meterId);
+
+    @Select("SELECT * FROM meter_models WHERE id = #{meter_model_id}")
     @Results({
+            @Result(property = "id", column = "id"),
             @Result(property = "orgId", column = "org_id"),
-            @Result(property = "meterId", column = "meter_id"),
+//            @Result(property = "manufacturer", column = "manufacturer"),
             @Result(property = "meterModel", column = "meter_model"),
-    })
-    SmartMeterInfo getSmartMeter(UUID meterId);
-
-    @Select("SELECT * FROM manufacturers WHERE id = #{meter_manufacturer}")
-    @Results({
-            @Result(property = "orgId", column = "org_id"),
-            @Result(property = "manufacturerId", column = "manufacturer_id"),
-            @Result(property = "contactPerson", column = "contact_person"),
-            @Result(property = "phoneNo", column = "phone_no"),
+            @Result(property = "meterClass", column = "meter_class"),
+            @Result(property = "serialNo", column = "serial_no"),
+            @Result(property = "protocol", column = "protocol"),
+            @Result(property = "authentication", column = "authentication"),
+            @Result(property = "password", column = "password"),
+            @Result(property = "ctRationNumerator", column = "ct_ration_numerator"),
+            @Result(property = "ctRationDenominator", column = "ct_ration_denominator"),
+            @Result(property = "vtRationNumerator", column = "vt_ration_numerator"),
+            @Result(property = "vtRationDenominator", column = "vt_ration_denominator"),
+            @Result(property = "multiplier", column = "multiplier"),
+            @Result(property = "rating", column = "rating"),
+            @Result(property = "initialReading", column = "initial_reading"),
+            @Result(property = "dial", column = "dial"),
+            @Result(property = "longitude", column = "longitude"),
+            @Result(property = "latitude", column = "latitude"),
             @Result(property = "createdAt", column = "created_at"),
-            @Result(property = "updatedAt", column = "updated_at"),
+            @Result(property = "updatedAt", column = "updated_at")
     })
-    Manufacturer getMeterManufacturer(UUID meter_manufacturer);
+    MeterModel getMeterManufacturer(UUID meter_model_id);
 
     @Insert("INSERT INTO meters_version (" +
-            "org_id, sim_number, meter_category, meter_class, meter_manufacturer, meter_type, " +
-            "meter_stage, status, customer_id, cin, tariff, meter_number, type, smart_status," +
-            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, image, " +
+            "org_id, sim_number, meter_category, meter_class, meter_model_id, meter_type, " +
+            "meter_stage, status, customer_id, cin, tariff, meter_number, type," +
+            "old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, new_tariff_index, tariff_type, dual_old_sgc, dual_new_sgc, dual_old_krn, dual_new_krn, dual_old_tariff_index, dual_new_tariff_index, image, " +
             "created_at, updated_at, created_by, description, meter_id, account_number, dss, feeder, " +
             "node_id, root, region, substation, service_center) " +
             "VALUES (" +
-            "#{orgId}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterManufacturer}, #{meterType}, " +
+            "#{orgId}, #{simNumber}, #{meterCategory}, #{meterClass}, #{meterModelId}, #{meterType}, " +
             "#{meterStage}, #{status}, #{customerId}, #{cin}, #{tariffId}, #{meterNumber}, " +
-            "#{type}, #{smartStatus}, #{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, " +
-            "#{newTariffIndex}, #{image}, #{createdAt}, #{updatedAt},#{createdBy}, #{description}, #{meterId}, " +
+            "#{type}, #{oldSgc}, #{newSgc}, #{oldKrn}, #{newKrn}, #{oldTariffIndex}, " +
+            "#{newTariffIndex}, #{tariffType}, #{dualOldSgc}, #{dualNewSgc}, #{dualOldKrn}, #{dualNewKrn}, " +
+            "#{dualOldTariffIndex}, #{dualNewTariffIndex}, #{image}, #{createdAt}, #{updatedAt},#{createdBy}, #{description}, #{meterId}, " +
             "#{accountNumber}, #{dss}, #{feeder}, #{nodeId}, #{root}, #{region}, #{substation}, #{serviceCenter})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int assignedVersionMeterToCustomer(AssignMeterToCustomer request);
 
     @Insert("INSERT INTO meters_version (" +
             "org_id, meter_category, meter_stage, status, customer_id, cin, dss, feeder, tariff, meter_number, type, fixed_energy, meter_type, " +
-            "created_at, updated_at, description, created_by, meter_id, account_number, node_id, smart_status, sim_number, meter_class," +
+            "created_at, updated_at, description, created_by, meter_id, account_number, node_id, sim_number, meter_class," +
             "root, region, substation, service_center) " +
             "VALUES (" +
             "#{orgId},#{meterCategory}, #{meterStage}, #{status}, #{customerId}, #{cin}, #{dss}, #{feeder}, #{tariffId}, #{meterNumber}, " +
             "#{type}, #{fixedEnergy}, #{meterType}, #{createdAt}, #{updatedAt}, #{description}, #{createdBy}, #{meterId}, #{accountNumber}, #{nodeId}," +
-            "#{smartStatus}, #{simNumber}, #{meterClass}, #{root}, #{region}, #{substation}, #{serviceCenter})")
+            "#{simNumber}, #{meterClass}, #{root}, #{region}, #{substation}, #{serviceCenter})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int assignedVirtualVersionMeterToCustomer(AssignMeterToCustomer request);
 
 
     @Insert("INSERT INTO meters (" +
             "org_id, meter_category, meter_stage, status, customer_id, cin, dss, feeder, node_id, tariff, meter_number, type, fixed_energy," +
-            "created_at, updated_at, account_number, node_id, smart_status, sim_number, meter_class, meter_type," +
+            "created_at, updated_at, account_number, node_id, sim_number, meter_class, meter_type," +
             "root, region, substation, service_center) " +
             "VALUES (" +
             "#{orgId}, #{meterCategory}, #{meterStage}, #{status}, #{customerId}, #{cin}, #{dss}, #{feeder}, #{nodeId}, #{tariffId}, #{meterNumber}, " +
-            "#{type}, #{fixedEnergy}, #{createdAt}, #{updatedAt}, #{accountNumber}, #{nodeId}, #{smartStatus}, #{simNumber}, " +
+            "#{type}, #{fixedEnergy}, #{createdAt}, #{updatedAt}, #{accountNumber}, #{nodeId}, #{simNumber}, " +
             "#{meterClass}, #{meterType}, #{root}, #{region}, #{substation}, #{serviceCenter})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertVirtualVersionMeterToCustomer(AssignMeterToCustomer request);
@@ -2208,13 +2353,16 @@ public interface MeterMapper {
     RegionBhubServiceCenter verifyBhub(UUID parentId, UUID orgId);
 
     @Insert("INSERT INTO meters_version (" +
-            "org_id, sim_number, meter_category, meter_class, meter_manufacturer, meter_type," +
+            "org_id, sim_number, meter_category, meter_class, meter_model_id, meter_type," +
             "meter_stage, status, meter_number, node_id, old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, " +
-            "new_tariff_index, created_at, updated_at, type, created_by, description, meter_id, smart_status, region, root) " +
+            "new_tariff_index, tariff_type, dual_old_sgc, dual_new_sgc, dual_old_krn, dual_new_krn, " +
+            "dual_old_tariff_index, dual_new_tariff_index, created_at, updated_at, type, created_by, description, meter_id, region, root) " +
             "VALUES (#{meter.orgId}, #{meter.simNumber}, #{meter.meterCategory}, #{meter.meterClass}, " +
-            "#{meter.meterManufacturer}, #{meter.meterType}, 'Pending-allocated', 'Active', #{meter.meterNumber}, " +
+            "#{meter.meterModelId}, #{meter.meterType}, 'Pending-allocated', 'Active', #{meter.meterNumber}, " +
             "#{nodeId}, #{meter.oldSgc}, #{meter.newSgc}, #{meter.oldKrn}, #{meter.newKrn}, #{meter.oldTariffIndex}, #{meter.newTariffIndex}, " +
-            "#{meter.createdAt}, #{meter.updatedAt}, #{meter.type}, #{userId}, #{desc}, #{meter.id}, #{meter.smartStatus}, " +
+            "#{meter.tariffType}, #{meter.dualOldSgc}, #{meter.dualNewSgc}, #{meter.dualOldKrn}, #{meter.dualNewKrn}, " +
+            "#{meter.dualOldTariffIndex}, #{meter.dualNewTariffIndex}, " +
+            "#{meter.createdAt}, #{meter.updatedAt}, #{meter.type}, #{userId}, #{desc}, #{meter.id}, " +
             "#{region}, #{meter.root})")
 //    @Options(useGeneratedKeys = true, keyProperty = "id")
     int allocateMeterVersion(
@@ -2225,13 +2373,16 @@ public interface MeterMapper {
             @Param("region") UUID region);
 
     @Insert("INSERT INTO meters_version (" +
-            "org_id, sim_number, meter_category, meter_class, meter_manufacturer, meter_type, fixed_energy," +
+            "org_id, sim_number, meter_category, meter_class, meter_model_id, meter_type, fixed_energy," +
             "meter_stage, status, meter_number, node_id, dss, feeder, old_sgc, new_sgc, old_krn, new_krn, old_tariff_index, " +
-            "new_tariff_index, created_at, updated_at, type, created_by, description, meter_id, smart_status, root, region, substation, service_center ) " +
+            "new_tariff_index, tariff_type, dual_old_sgc, dual_new_sgc, dual_old_krn, dual_new_krn, " +
+            "dual_old_tariff_index, dual_new_tariff_index, created_at, updated_at, type, created_by, description, meter_id, root, region, substation, service_center ) " +
             "VALUES (#{meter.orgId}, #{meter.simNumber}, #{meter.meterCategory}, #{meter.meterClass}, " +
-            "#{meter.meterManufacturer}, #{meter.meterType}, #{meter.fixedEnergy}, 'Pending-assigned', 'Active', #{meter.meterNumber}, " +
+            "#{meter.meterModelId}, #{meter.meterType}, #{meter.fixedEnergy}, 'Pending-assigned', 'Active', #{meter.meterNumber}, " +
             "#{nodeId}, #{meter.dss}, #{meter.feeder}, #{meter.oldSgc}, #{meter.newSgc}, #{meter.oldKrn}, #{meter.newKrn}, #{meter.oldTariffIndex}, #{meter.newTariffIndex}, " +
-            "#{meter.createdAt}, #{meter.updatedAt}, #{meter.type}, #{userId}, #{desc}, #{meter.id}, #{meter.smartStatus}, #{root}, #{region}, #{substation}, #{serviceCenter})")
+            "#{meter.tariffType}, #{meter.dualOldSgc}, #{meter.dualNewSgc}, #{meter.dualOldKrn}, #{meter.dualNewKrn}, " +
+            "#{meter.dualOldTariffIndex}, #{meter.dualNewTariffIndex}, " +
+            "#{meter.createdAt}, #{meter.updatedAt}, #{meter.type}, #{userId}, #{desc}, #{meter.id}, #{root}, #{region}, #{substation}, #{serviceCenter})")
 //    @Options(useGeneratedKeys = true, keyProperty = "id")
     int assignMeterVersion(@Param("meter") Meter meter, @Param("nodeId") UUID nodeId, @Param("userId") UUID userId, @Param("desc") String desc);
 
@@ -2276,7 +2427,29 @@ public interface MeterMapper {
     @Update("UPDATE smart_meter_info_version SET meter_stage = #{meterStage}, approve_by = #{approveBy} " +
             "WHERE meter_id = #{meterId} AND org_id = #{orgId} AND " +
             "meter_stage IN ('Pending-created','Pending-edited','Pending-allocated','Pending-assigned','Pending-detached','Pending-migrated', 'Assign-edited')")
-    int approveSmartMeterInfoVersion(SmartMeterInfo smartMeterInfo);
+    int approveSmartMeterInfoVersion(MeterModel smartMeterInfo);
+
+    @Update("""
+            UPDATE meter_models mm
+               SET meter_model = COALESCE(NULLIF(BTRIM(v.meter_model), ''), mm.meter_model),
+                   protocol = v.protocol,
+                   authentication = v.authentication,
+                   password = v.password,
+                   updated_at = CURRENT_TIMESTAMP
+              FROM meters m
+              JOIN LATERAL (
+                    SELECT v.*
+                      FROM smart_meter_info_version v
+                     WHERE v.meter_id = m.id
+                       AND v.org_id = m.org_id
+                     ORDER BY m.created_at DESC, v.id DESC
+                     LIMIT 1
+              ) v ON TRUE
+             WHERE m.id = #{meterId}
+               AND m.org_id = #{orgId}
+               AND mm.id = m.meter_model_id
+            """)
+    int applySmartMeterModelVersion(UUID meterId, UUID orgId);
 
     @Update("UPDATE meters SET meter_stage = #{meterStage}, status = #{status}, updated_at = #{updatedAt} WHERE id = #{id}")
     int assignedMeterToCustomer(String meterStage, String status, UUID id, LocalDateTime updatedAt);
@@ -2354,18 +2527,21 @@ public interface MeterMapper {
     @Insert({
             "<script>",
             "INSERT INTO meters (",
-            "org_id, meter_number, sim_number, meter_category, meter_class, meter_manufacturer, ",
+            "org_id, meter_number, sim_number, meter_category, meter_class, meter_model_id, ",
             "meter_type, status, type, old_sgc, new_sgc, old_krn, new_krn, fixed_energy, cin,",
-            "old_tariff_index, new_tariff_index, created_at, updated_at, smart_status, meter_stage, " +
+            "old_tariff_index, new_tariff_index, tariff_type, dual_old_sgc, dual_new_sgc, dual_old_krn, dual_new_krn, ",
+            "dual_old_tariff_index, dual_new_tariff_index, created_at, updated_at, meter_stage, " +
                     "region, root, substation, service_center",
             ") VALUES ",
             "<foreach collection='meters' item='m' separator=','>",
             "(",
             "#{m.orgId}, #{m.meterNumber}, #{m.simNumber}, #{m.meterCategory}, #{m.meterClass}, ",
-            "#{m.meterManufacturer}, #{m.meterType}, #{m.status}, #{m.type}, ",
+            "#{m.meterModelId}, #{m.meterType}, #{m.status}, #{m.type}, ",
             "#{m.oldSgc}, #{m.newSgc}, #{m.oldKrn}, #{m.newKrn}, #{m.fixedEnergy}, #{m.cin}, ",
-            "#{m.oldTariffIndex}, #{m.newTariffIndex}, #{m.createdAt}, #{m.updatedAt}, ",
-            "#{m.smartStatus}, #{m.meterStage}, #{m.region}, #{m.root}, #{m.substation}, #{m.serviceCenter}",
+            "#{m.oldTariffIndex}, #{m.newTariffIndex}, #{m.tariffType}, #{m.dualOldSgc}, #{m.dualNewSgc}, ",
+            "#{m.dualOldKrn}, #{m.dualNewKrn}, #{m.dualOldTariffIndex}, #{m.dualNewTariffIndex}, ",
+            "#{m.createdAt}, #{m.updatedAt}, ",
+            "#{m.meterStage}, #{m.region}, #{m.root}, #{m.substation}, #{m.serviceCenter}",
             ")",
             "</foreach>",
             "</script>"
@@ -2376,19 +2552,22 @@ public interface MeterMapper {
     @Insert({
             "<script>",
             "INSERT INTO meters_version (",
-            "org_id, meter_number, sim_number, meter_category, meter_class, meter_manufacturer, ",
+            "org_id, meter_number, sim_number, meter_category, meter_class, meter_model_id, ",
             "meter_type, meter_stage, status, type, old_sgc, new_sgc, old_krn, new_krn, fixed_energy, ",
-            "old_tariff_index, new_tariff_index, created_at, updated_at, created_by, description, ",
-            "meter_id, smart_status, account_number, node_id, customer_id, cin, dss, feeder, tariff, " +
+            "old_tariff_index, new_tariff_index, tariff_type, dual_old_sgc, dual_new_sgc, dual_old_krn, dual_new_krn, ",
+            "dual_old_tariff_index, dual_new_tariff_index, created_at, updated_at, created_by, description, ",
+            "meter_id, account_number, node_id, customer_id, cin, dss, feeder, tariff, " +
             "region, root, substation, service_center",
             ") VALUES ",
             "<foreach collection='meters' item='m' separator=','>",
             "(",
             "#{m.orgId}, #{m.meterNumber}, #{m.simNumber}, #{m.meterCategory}, #{m.meterClass}, ",
-            "#{m.meterManufacturer}, #{m.meterType}, #{m.meterStage}, #{m.status}, #{m.type}, ",
+            "#{m.meterModelId}, #{m.meterType}, #{m.meterStage}, #{m.status}, #{m.type}, ",
             "#{m.oldSgc}, #{m.newSgc}, #{m.oldKrn}, #{m.newKrn}, #{m.fixedEnergy}, ",
-            "#{m.oldTariffIndex}, #{m.newTariffIndex}, #{m.createdAt}, #{m.updatedAt}, ",
-            "#{m.createdBy}, #{m.description}, #{m.id}, #{m.smartStatus}, ",
+            "#{m.oldTariffIndex}, #{m.newTariffIndex}, #{m.tariffType}, #{m.dualOldSgc}, #{m.dualNewSgc}, ",
+            "#{m.dualOldKrn}, #{m.dualNewKrn}, #{m.dualOldTariffIndex}, #{m.dualNewTariffIndex}, ",
+            "#{m.createdAt}, #{m.updatedAt}, ",
+            "#{m.createdBy}, #{m.description}, #{m.id}, ",
             "#{m.accountNumber}, #{m.nodeId}, #{m.customerId}, #{m.cin}, #{m.dss}, " +
              "#{m.feeder}, #{m.tariff}, #{m.region}, #{m.root}, #{m.substation}, #{m.serviceCenter}",
             ")",
@@ -2406,7 +2585,7 @@ public interface MeterMapper {
             "</foreach>",
             "</script>"
     })
-    void insertBatchSmartMeterInfoVersion(@Param("list") List<SmartMeterInfo> list);
+    void insertBatchSmartMeterInfoVersion(@Param("list") List<MeterModel> list);
 
     @Insert({
             "<script>",
@@ -2414,12 +2593,13 @@ public interface MeterMapper {
                     "latitude, longitude, created_by, description, meter_stage) " +
                     "VALUES ",
             "<foreach collection='list' item='info' separator=','>",
-            "(#{info.orgId}, #{info.meterId}, #{info.ctRatioNum}, #{info.ctRatioDenom}, #{info.voltRatioNum}, #{info.voltRatioDenom}, #{info.multiplier}, #{info.meterRating}, #{info.initialReading}, " +
+            "(#{info.orgId}, #{info.meterId}, #{info.ctRationNumerator}, #{info.ctRationDenominator}, #{info.vtRationNumerator}, #{info.vtRationDenominator}, " +
+                    "#{info.multiplier}, #{info.rating}, #{info.initialReading}, " +
                     "#{info.dial}, #{info.latitude}, #{info.longitude}, #{info.createdBy}, #{info.description}, #{info.meterStage})",
             "</foreach>",
             "</script>"
     })
-    void insertBatchMDMeterInfoVersion(@Param("list") List<MDMeterInfo> list);
+    void insertBatchMDMeterInfoVersion(@Param("list") List<MeterModel> list);
 
     @Select("SELECT id, meter_number AS meterNumber FROM meters WHERE org_id = #{orgId}")
     List<Meter> fetchMeters(UUID orgId);
@@ -2475,15 +2655,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -2529,15 +2716,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -2545,10 +2739,6 @@ public interface MeterMapper {
             @Result(property = "newTariffIndex", column = "new_tariff_index"),
             @Result(property = "createdAt", column = "created_at"),
             @Result(property = "updatedAt", column = "updated_at"),
-            @Result(property = "mdMeterInfo", column = "meter_id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
-            @Result(property = "smartMeterInfo", column = "meter_id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
     })
     List<Meter> getMetersByMeterNumbers(
             @Param("meterNumbers") List<String> meterNumbers,
@@ -2576,15 +2766,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -2592,10 +2789,6 @@ public interface MeterMapper {
             @Result(property = "newTariffIndex", column = "new_tariff_index"),
             @Result(property = "createdAt", column = "created_at"),
             @Result(property = "updatedAt", column = "updated_at"),
-            @Result(property = "mdMeterInfo", column = "meter_id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
-            @Result(property = "smartMeterInfo", column = "meter_id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
     })
     List<Meter> getMetersList(@Param("meterNumbers") List<String> meterNumbers, @Param("orgId") UUID orgId);
 
@@ -2636,15 +2829,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -2652,10 +2852,6 @@ public interface MeterMapper {
             @Result(property = "newTariffIndex", column = "new_tariff_index"),
             @Result(property = "createdAt", column = "created_at"),
             @Result(property = "updatedAt", column = "updated_at"),
-            @Result(property = "mdMeterInfo", column = "meter_id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
-            @Result(property = "smartMeterInfo", column = "meter_id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
     })
     List<Meter> getUnassignMetersByMeterNumbers(@Param("meterNumbers") List<String> meterNumbers, @Param("orgId") UUID orgId);
 
@@ -2680,15 +2876,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -2696,10 +2899,6 @@ public interface MeterMapper {
             @Result(property = "newTariffIndex", column = "new_tariff_index"),
             @Result(property = "createdAt", column = "created_at"),
             @Result(property = "updatedAt", column = "updated_at"),
-            @Result(property = "mdMeterInfo", column = "meter_id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
-            @Result(property = "smartMeterInfo", column = "meter_id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
     })
     List<Meter> getMetersByCins(@Param("cins") List<String> cin, @Param("orgId") UUID orgId);
 
@@ -2754,7 +2953,7 @@ public interface MeterMapper {
 //              " <if test='newKrn != null'> new_krn = #{newKrn}, </if>",
 //              " <if test='oldTariffIndex != null'> old_tariff_index = #{oldTariffIndex}, </if>",
 //              " <if test='newTariffIndex != null'> new_tariff_index = #{newTariffIndex}, </if>",
-//              " <if test='meterManufacturer != null'> meter_manufacturer = #{meterManufacturer}, </if>",
+//              " <if test='meterModelId != null'> meter_model_id = #{meterManufacturer}, </if>",
 
 //    " <if test='meterNumber != null'> meter_number = #{meterNumber}, </if>",
 //            " <if test='nodeId != null'> node_id = #{nodeId}, </if>",
@@ -2843,9 +3042,46 @@ public interface MeterMapper {
             "    </foreach>",
             "  END,",
 
-            "  meter_manufacturer = CASE id",
+            // Unconditional: a 'single' meter must persist its auto-nulled dual_* fields.
+            "  tariff_type = CASE id",
             "    <foreach collection='batch' item='m'>",
-            "      WHEN #{m.meterId} THEN #{m.meterManufacturer}",
+            "      WHEN #{m.meterId} THEN #{m.tariffType}",
+            "    </foreach>",
+            "  END,",
+            "  dual_old_sgc = CASE id",
+            "    <foreach collection='batch' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualOldSgc}",
+            "    </foreach>",
+            "  END,",
+            "  dual_new_sgc = CASE id",
+            "    <foreach collection='batch' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualNewSgc}",
+            "    </foreach>",
+            "  END,",
+            "  dual_old_krn = CASE id",
+            "    <foreach collection='batch' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualOldKrn}",
+            "    </foreach>",
+            "  END,",
+            "  dual_new_krn = CASE id",
+            "    <foreach collection='batch' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualNewKrn}",
+            "    </foreach>",
+            "  END,",
+            "  dual_old_tariff_index = CASE id",
+            "    <foreach collection='batch' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualOldTariffIndex}",
+            "    </foreach>",
+            "  END,",
+            "  dual_new_tariff_index = CASE id",
+            "    <foreach collection='batch' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualNewTariffIndex}",
+            "    </foreach>",
+            "  END,",
+
+            "  meter_model_id = CASE id",
+            "    <foreach collection='batch' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.meterModelId}",
             "    </foreach>",
             "  END,",
 
@@ -2954,7 +3190,7 @@ public interface MeterMapper {
             "</foreach>",
             "</script>"
     })
-    void batchApproveMDMeterInfo(@Param("list") List<MDMeterInfo> list);
+    void batchApproveMDMeterInfo(@Param("list") List<MeterModel> list);
 
 
     @Update({
@@ -2969,53 +3205,9 @@ public interface MeterMapper {
             "</foreach>",
             "</script>"
     })
-    void batchApproveSmartMeterInfo(@Param("list") List<SmartMeterInfo> list);
+    void batchApproveSmartMeterInfo(@Param("list") List<MeterModel> list);
 
-    @Insert({
-            "<script>",
-            "INSERT INTO md_meters_info (",
-            "  org_id, meter_id, ct_ratio_num, ct_ratio_denom, volt_ratio_num, volt_ratio_denom,",
-            "  multiplier, meter_rating, initial_reading, dial, latitude, longitude",
-            ") VALUES ",
-            "<foreach collection='list' item='m' separator=','>",
-            "(",
-            "  #{m.orgId},",
-            "  #{m.meterId},",
-            "  #{m.ctRatioNum},",
-            "  #{m.ctRatioDenom},",
-            "  #{m.voltRatioNum},",
-            "  #{m.voltRatioDenom},",
-            "  #{m.multiplier},",
-            "  #{m.meterRating},",
-            "  #{m.initialReading},",
-            "  #{m.dial},",
-            "  #{m.latitude},",
-            "  #{m.longitude}",
-            ")",
-            "</foreach>",
-            "</script>"
-    })
-    void insertBatchApproveMDMeterInfo(@Param("list") List<MDMeterInfo> newMDMeters);
-
-
-    @Insert({
-            "<script>",
-            "INSERT INTO smart_meter_info (",
-            "  org_id, meter_id, meter_model, protocol, authentication, password",
-            ") VALUES ",
-            "<foreach collection='list' item='s' separator=','>",
-            "(",
-            "  #{s.orgId},",
-            "  #{s.meterId},",
-            "  #{s.meterModel},",
-            "  #{s.protocol},",
-            "  #{s.authentication},",
-            "  #{s.password}",
-            ")",
-            "</foreach>",
-            "</script>"
-    })
-    void insertBatchApproveSmartMeterInfo(@Param("list") List<SmartMeterInfo> newSmartMeters);
+    // Batch inserts into legacy current-info tables are intentionally disabled.
 
 
     @Delete({
@@ -3122,7 +3314,7 @@ public interface MeterMapper {
             """)
     @Results({
             @Result(property = "id", column = "id"),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "getMeterManufacturer")),
             @Result(property = "feederInfo", column = "node_id",
                     one = @One(select = "getFeederDss")),
@@ -3329,6 +3521,7 @@ public interface MeterMapper {
     })
     void updatePaymentModeFromVersion(@Param("list") List<Meter> meters, @Param("orgId") UUID orgId);
 
+    /* Legacy copy-back from MD info versions is disabled.
     @Update({
             "<script>",
             "UPDATE md_meters_info AS pm",
@@ -3355,7 +3548,9 @@ public interface MeterMapper {
             "</script>"
     })
     void updateMDMeterInfoFromVersion(@Param("list") List<Meter> meters, @Param("orgId") UUID orgId);
+    */
 
+    /* Legacy copy-back from smart info versions is disabled.
     @Update({
             "<script>",
             "UPDATE smart_meter_info AS pm",
@@ -3376,6 +3571,7 @@ public interface MeterMapper {
             "</script>"
     })
     void updateSmartMeterInfoFromVersion(@Param("list") List<Meter> meters, @Param("orgId") UUID orgId);
+    */
 
 
 //
@@ -3539,11 +3735,11 @@ public interface MeterMapper {
             "      WHEN #{m.meterId} THEN #{m.type}",
             "    </foreach>",
             "  END,",
-            "  smart_status = CASE id",
-            "    <foreach collection='list' item='m'>",
-            "      WHEN #{m.meterId} THEN #{m.smartStatus}",
-            "    </foreach>",
-            "  END,",
+//            "  smart_status = CASE id",
+//            "    <foreach collection='list' item='m'>",
+//            "      WHEN #{m.meterId} THEN #{m.smartStatus}",
+//            "    </foreach>",
+//            "  END,",
             "  old_sgc = CASE id",
             "    <foreach collection='list' item='m'>",
             "      WHEN #{m.meterId} THEN #{m.oldSgc}",
@@ -3572,6 +3768,42 @@ public interface MeterMapper {
             "  new_tariff_index = CASE id",
             "    <foreach collection='list' item='m'>",
             "      WHEN #{m.meterId} THEN #{m.newTariffIndex}",
+            "    </foreach>",
+            "  END,",
+            // Unconditional: a 'single' meter must persist its auto-nulled dual_* fields.
+            "  tariff_type = CASE id",
+            "    <foreach collection='list' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.tariffType}",
+            "    </foreach>",
+            "  END,",
+            "  dual_old_sgc = CASE id",
+            "    <foreach collection='list' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualOldSgc}",
+            "    </foreach>",
+            "  END,",
+            "  dual_new_sgc = CASE id",
+            "    <foreach collection='list' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualNewSgc}",
+            "    </foreach>",
+            "  END,",
+            "  dual_old_krn = CASE id",
+            "    <foreach collection='list' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualOldKrn}",
+            "    </foreach>",
+            "  END,",
+            "  dual_new_krn = CASE id",
+            "    <foreach collection='list' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualNewKrn}",
+            "    </foreach>",
+            "  END,",
+            "  dual_old_tariff_index = CASE id",
+            "    <foreach collection='list' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualOldTariffIndex}",
+            "    </foreach>",
+            "  END,",
+            "  dual_new_tariff_index = CASE id",
+            "    <foreach collection='list' item='m'>",
+            "      WHEN #{m.meterId} THEN #{m.dualNewTariffIndex}",
             "    </foreach>",
             "  END,",
             "  account_number = CASE id",
@@ -3755,15 +3987,22 @@ public interface MeterMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
+//            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
+            @Result(property = "tariffType", column = "tariff_type"),
+            @Result(property = "dualOldSgc", column = "dual_old_sgc"),
+            @Result(property = "dualNewSgc", column = "dual_new_sgc"),
+            @Result(property = "dualOldKrn", column = "dual_old_krn"),
+            @Result(property = "dualNewKrn", column = "dual_new_krn"),
+            @Result(property = "dualOldTariffIndex", column = "dual_old_tariff_index"),
+            @Result(property = "dualNewTariffIndex", column = "dual_new_tariff_index"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
             @Result(property = "newKrn", column = "new_krn"),
@@ -3775,14 +4014,10 @@ public interface MeterMapper {
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getByCustomerId")),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModel", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getSmartMeter")),
             @Result(property = "tariffInfo", column = "tariff",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.MeterMapper.getTariff")),
             @Result(property = "nodeInfo", column = "node_id",
@@ -3838,17 +4073,17 @@ public interface MeterMapper {
             @Param("list") List<DebitCreditAdjustVersion> list);
 
 
-    @Select("SELECT * FROM manufacturers WHERE org_id = #{orgId} AND id = #{id}")
+    @Select("SELECT * FROM meter_models WHERE org_id = #{orgId} AND id = #{id}")
     @Results({
             @Result(property = "orgId", column = "org_id"),
-            @Result(property = "manufacturerId", column = "manufacturer_id"),
-            @Result(property = "contactPerson", column = "contact_person"),
-            @Result(property = "phoneNo", column = "phone_no"),
-            @Result(property = "houseNo", column = "house_no"),
+//            @Result(property = "manufacturer", column = "manufacturer"),
+            @Result(property = "meterModel", column = "meter_model"),
+            @Result(property = "meterClass", column = "meter_class"),
+            @Result(property = "serialNo", column = "serial_no"),
             @Result(property = "createdAt", column = "created_at"),
             @Result(property = "updatedAt", column = "updated_at")
     })
-    Manufacturer findManufacturerById(UUID id, UUID orgId);
+    MeterModel findManufacturerById(UUID id, UUID orgId);
 
 //    @Select("""
 //        SELECT customer_id, COUNT(*) AS meter_count

@@ -46,6 +46,13 @@ public class AssignMeterToCustomer implements Serializable {
     private String newKrn;
     private Long oldTariffIndex;
     private Long newTariffIndex;
+    private String tariffType;
+    private String dualOldSgc;
+    private String dualNewSgc;
+    private String dualOldKrn;
+    private String dualNewKrn;
+    private Long dualOldTariffIndex;
+    private Long dualNewTariffIndex;
 
     private String image;
 
@@ -67,6 +74,7 @@ public class AssignMeterToCustomer implements Serializable {
     private UUID createdBy;
     private UUID updatedBy;
     private String description;
+    private UUID meterModelId;
 
     private Boolean activateStatus;
 
@@ -265,6 +273,14 @@ public class AssignMeterToCustomer implements Serializable {
 
     public void setMeterManufacturer(UUID meterManufacturer) {
         this.meterManufacturer = meterManufacturer;
+    }
+
+    public UUID getMeterModelId() {
+        return meterModelId;
+    }
+
+    public void setMeterModelId(UUID meterModelId) {
+        this.meterModelId = meterModelId;
     }
 
     public Boolean getSmartStatus() {

@@ -3,8 +3,8 @@ package org.memmcol.gridflexbackendservice.mapper;
 import org.apache.ibatis.annotations.*;
 import org.memmcol.gridflexbackendservice.model.band.Band;
 import org.memmcol.gridflexbackendservice.model.customer.Customer;
-import org.memmcol.gridflexbackendservice.model.manufacturer.Manufacturer;
 import org.memmcol.gridflexbackendservice.model.meter.*;
+import org.memmcol.gridflexbackendservice.model.meterModel.MeterModel;
 import org.memmcol.gridflexbackendservice.model.node.RegionBhubServiceCenter;
 import org.memmcol.gridflexbackendservice.model.node.SubStationTransformerFeederLine;
 import org.memmcol.gridflexbackendservice.model.tariff.Tariff;
@@ -65,14 +65,13 @@ public interface CustomerMapper {
             @Result(property = "serviceCenter", column = "service_center"),
             @Result(property = "meterNumber", column = "meter_number"),
             @Result(property = "accountNumber", column = "account_number"),
-            @Result(property = "meterManufacturer", column = "meter_manufacturer"),
+            @Result(property = "meterManufacturer", column = "meter_model_id"),
             @Result(property = "simNumber", column = "sim_number"),
             @Result(property = "fixedEnergy", column = "fixed_energy"),
             @Result(property = "meterCategory", column = "meter_category"),
             @Result(property = "meterClass", column = "meter_class"),
             @Result(property = "meterType", column = "meter_type"),
             @Result(property = "meterStage", column = "meter_stage"),
-            @Result(property = "smartStatus", column = "smart_status"),
             @Result(property = "oldSgc", column = "old_sgc"),
             @Result(property = "newSgc", column = "new_sgc"),
             @Result(property = "oldKrn", column = "old_krn"),
@@ -83,14 +82,11 @@ public interface CustomerMapper {
             @Result(property = "updatedAt", column = "updated_at"),
             @Result(property = "meterAssignLocation", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.CustomerMapper.getMeterAssignLocation")),
-            @Result(property = "mdMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.CustomerMapper.getMDMeterInfo")),
             @Result(property = "paymentMode", column = "id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.CustomerMapper.getPaymentMode")),
-            @Result(property = "manufacturer", column = "meter_manufacturer",
+            @Result(property = "meterModelId", column = "meter_model_id"),
+            @Result(property = "manufacturer", column = "meter_model_id",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.CustomerMapper.getMeterManufacturer")),
-            @Result(property = "smartMeterInfo", column = "id",
-                    one = @One(select = "org.memmcol.gridflexbackendservice.mapper.CustomerMapper.getSmartMeter")),
             @Result(property = "feederInfo", column = "feeder",
                     one = @One(select = "org.memmcol.gridflexbackendservice.mapper.CustomerMapper.getFeederDss")),
             @Result(property = "dssInfo", column = "dss",
@@ -189,24 +185,17 @@ public interface CustomerMapper {
     })
     RegionBhubServiceCenter getBusinessHubByNodeId(UUID nodeId);
 
-    @Select("SELECT * FROM smart_meter_info WHERE meter_id = #{meterId}")
+    @Select("SELECT * FROM meter_models WHERE id = #{meter_model_id}")
     @Results({
             @Result(property = "orgId", column = "org_id"),
-            @Result(property = "meterId", column = "meter_id"),
+            @Result(property = "manufacturer", column = "manufacturer"),
             @Result(property = "meterModel", column = "meter_model"),
-    })
-    SmartMeterInfo getSmartMeter(UUID meterId);
-
-    @Select("SELECT * FROM manufacturers WHERE id = #{meter_manufacturer}")
-    @Results({
-            @Result(property = "orgId", column = "org_id"),
-            @Result(property = "manufacturerId", column = "manufacturer_id"),
-            @Result(property = "contactPerson", column = "contact_person"),
-            @Result(property = "phoneNo", column = "phone_no"),
+            @Result(property = "meterClass", column = "meter_class"),
+            @Result(property = "serialNo", column = "serial_no"),
             @Result(property = "createdAt", column = "created_at"),
             @Result(property = "updatedAt", column = "updated_at"),
     })
-    Manufacturer getMeterManufacturer(UUID meter_manufacturer);
+    MeterModel getMeterManufacturer(UUID meter_model_id);
 
     @Select("SELECT * FROM meter_assign_locations WHERE meter_id = #{meterId}")
     @Results({
@@ -218,19 +207,6 @@ public interface CustomerMapper {
             @Result(property = "updatedAt", column = "updated_at"),
     })
     MeterAssignLocation getMeterAssignLocation(UUID meterId);
-
-    @Select("SELECT * FROM md_meters_info WHERE meter_id = #{meterId}")
-    @Results({
-            @Result(property = "orgId", column = "org_id"),
-            @Result(property = "meterId", column = "meter_id"),
-            @Result(property = "ctRatioNum", column = "ct_ratio_num"),
-            @Result(property = "ctRatioDenom", column = "ct_ratio_denom"),
-            @Result(property = "voltRatioNum", column = "volt_ratio_num"),
-            @Result(property = "voltRatioDenom", column = "volt_ratio_denom"),
-            @Result(property = "meterRating", column = "meter_rating"),
-            @Result(property = "initialReading", column = "initial_reading")
-    })
-    MDMeterInfo getMDMeterInfo(UUID meterId);
 
     @Select("SELECT * FROM payment_mode WHERE meter_id = #{meterId} AND status = true")
     @Results({

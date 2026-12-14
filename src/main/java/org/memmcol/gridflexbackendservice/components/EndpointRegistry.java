@@ -10,8 +10,8 @@ public class EndpointRegistry {
 
     // There route required permission to be accessible
     private static final Map<String, List<String>> MAPPING = Map.of(
-            "METER_MANAGEMENT", List.of("/meter/**", "/manufacturer/service/**",
-                    "/band/service/all", "/tariff/service/all", "/node/service/all"),
+            "METER_MANAGEMENT", List.of("/meter/**",
+                    "/band/service/all", "/tariff/service/all", "/node/service/all", "/meter-model/service/**"),
             "BAND_MANAGEMENT", List.of("/band/**","/tariff/service/all"),
             "TARIFF", List.of("/tariff/**", "/band/service/all"),
             "DEBT_MANAGEMENT", List.of("/debt-setting/**", "/debit-credit-adjustment/**", "/meter/service/all"),

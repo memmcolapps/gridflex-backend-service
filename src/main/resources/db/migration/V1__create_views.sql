@@ -261,7 +261,7 @@ SELECT el.id AS event_id,
        vt.id AS meter_id,
        vt.org_id,
        vt.cin AS meter_cin,
-       vt.smart_status,
+       COALESCE(s.protocol IS NOT NULL AND s.authentication IS NOT NULL AND s.password IS NOT NULL, false) AS smart_status,
        vt.meter_category,
        s.meter_model,
        vt.node_id,
@@ -353,7 +353,7 @@ SELECT m.meter_number,
 FROM meters m
          LEFT JOIN smart_meter_info smi ON smi.meter_id = m.id
          LEFT JOIN obis_mapping_data omd ON upper(m.meter_class::text) = upper('md'::text) AND upper(omd.obis_type::text) = upper('md'::text) OR (upper(m.meter_class::text) = ANY (ARRAY['SINGLE-PHASE'::text, 'THREE-PHASE'::text])) AND upper(omd.obis_type::text) = upper('non-md'::text)
-WHERE m.smart_status = true AND (m.meter_stage::text = ANY (ARRAY['Assign-edited'::character varying, 'Assigned'::character varying, 'Unassigned'::character varying]::text[]));
+WHERE smi.protocol IS NOT NULL AND smi.authentication IS NOT NULL AND smi.password IS NOT NULL AND (m.meter_stage::text = ANY (ARRAY['Assign-edited'::character varying, 'Assigned'::character varying, 'Unassigned'::character varying]::text[]));
 
 --9. public.vw_event_details
 CREATE OR REPLACE VIEW public.vw_event_details

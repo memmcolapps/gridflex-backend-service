@@ -8,7 +8,7 @@ import org.memmcol.gridflexbackendservice.model.debit_credit_adjustment.DebitCre
 import org.memmcol.gridflexbackendservice.model.debit_credit_adjustment.DebitCreditAdjustVersion;
 import org.memmcol.gridflexbackendservice.model.debt_setting.LiabilityCause;
 import org.memmcol.gridflexbackendservice.model.debt_setting.PercentageRange;
-import org.memmcol.gridflexbackendservice.model.manufacturer.Manufacturer;
+import org.memmcol.gridflexbackendservice.model.meterModel.MeterModel;
 import org.memmcol.gridflexbackendservice.model.node.NodeSummary;
 import org.memmcol.gridflexbackendservice.model.node.RegionBhubServiceCenter;
 import org.memmcol.gridflexbackendservice.model.node.SubStationTransformerFeederLine;
@@ -50,8 +50,11 @@ public class Meter implements Serializable {
     private String meterClass;
     //    private String meterModel;
     private String meterType;
+    private UUID meterModelId;
     private UUID meterManufacturer;
     private String meterManufacturerName;
+    /** Model name supplied by clients; meterModelId is the persisted reference. */
+    private String model;
     private String meterStage;
     private String status;
     private String image;
@@ -64,6 +67,13 @@ public class Meter implements Serializable {
     private String newKrn;
     private Long oldTariffIndex;
     private Long newTariffIndex;
+    private String tariffType;
+    private String dualOldSgc;
+    private String dualNewSgc;
+    private String dualOldKrn;
+    private String dualNewKrn;
+    private Long dualOldTariffIndex;
+    private Long dualNewTariffIndex;
     private UUID createdBy;
     private UUID approveBy;
     private String description;
@@ -71,12 +81,12 @@ public class Meter implements Serializable {
     private BigDecimal outstandingBalance;
     private Customer customer;
     private MeterAssignLocation meterAssignLocation;
-    private MDMeterInfo mdMeterInfo;
-    private MDMeterInfo mdMeterVersionInfo;
+//    private MeterModel mdMeterInfo;
+    private MeterModel mdMeterVersionInfo;
     private PaymentMode paymentMode;
-    private Manufacturer manufacturer;
-    private SmartMeterInfo smartMeterInfo;
-    private SmartMeterInfo smartMeterVersionInfo;
+    private MeterModel meterModel;
+//    private MeterModel smartMeterInfo;
+    private MeterModel smartMeterVersionInfo;
     private RegionBhubServiceCenter regionInfo;
     private RegionBhubServiceCenter nodeInfo;
     private SubStationTransformerFeederLine feederInfo;
@@ -279,16 +289,26 @@ public class Meter implements Serializable {
         return meterType;
     }
 
-    public void setMeterType(String meterType) {
-        this.meterType = meterType;
-    }
+//    public void setMeterType(String meterType) {
+//        this.meterType = meterType;
+//    }
 
     public UUID getMeterManufacturer() {
-        return meterManufacturer;
+        return meterModelId;
     }
 
     public void setMeterManufacturer(UUID meterManufacturer) {
         this.meterManufacturer = meterManufacturer;
+        this.meterModelId = meterManufacturer;
+    }
+
+    public UUID getMeterModelId() {
+        return meterModelId;
+    }
+
+    public void setMeterModelId(UUID meterModelId) {
+        this.meterModelId = meterModelId;
+        this.meterManufacturer = meterModelId;
     }
 
     public String getMeterManufacturerName() {
@@ -324,7 +344,10 @@ public class Meter implements Serializable {
     }
 
     public Boolean getSmartStatus() {
-        return smartStatus;
+        return meterModel != null
+                && meterModel.getProtocol() != null
+                && meterModel.getAuthentication() != null
+                && meterModel.getPassword() != null;
     }
 
     public void setSmartStatus(Boolean smartStatus) {
@@ -387,6 +410,62 @@ public class Meter implements Serializable {
         this.newTariffIndex = newTariffIndex;
     }
 
+    public String getTariffType() {
+        return tariffType;
+    }
+
+    public void setTariffType(String tariffType) {
+        this.tariffType = tariffType;
+    }
+
+    public String getDualOldSgc() {
+        return dualOldSgc;
+    }
+
+    public void setDualOldSgc(String dualOldSgc) {
+        this.dualOldSgc = dualOldSgc;
+    }
+
+    public String getDualNewSgc() {
+        return dualNewSgc;
+    }
+
+    public void setDualNewSgc(String dualNewSgc) {
+        this.dualNewSgc = dualNewSgc;
+    }
+
+    public String getDualOldKrn() {
+        return dualOldKrn;
+    }
+
+    public void setDualOldKrn(String dualOldKrn) {
+        this.dualOldKrn = dualOldKrn;
+    }
+
+    public String getDualNewKrn() {
+        return dualNewKrn;
+    }
+
+    public void setDualNewKrn(String dualNewKrn) {
+        this.dualNewKrn = dualNewKrn;
+    }
+
+    public Long getDualOldTariffIndex() {
+        return dualOldTariffIndex;
+    }
+
+    public void setDualOldTariffIndex(Long dualOldTariffIndex) {
+        this.dualOldTariffIndex = dualOldTariffIndex;
+    }
+
+    public Long getDualNewTariffIndex() {
+        return dualNewTariffIndex;
+    }
+
+    public void setDualNewTariffIndex(Long dualNewTariffIndex) {
+        this.dualNewTariffIndex = dualNewTariffIndex;
+    }
+
     public UUID getCreatedBy() {
         return createdBy;
     }
@@ -435,12 +514,16 @@ public class Meter implements Serializable {
         this.meterAssignLocation = meterAssignLocation;
     }
 
-    public MDMeterInfo getMdMeterInfo() {
-        return mdMeterInfo;
+    /** Compatibility alias while API and approval workflows move to meterModel. */
+    @Deprecated
+    public MeterModel getMdMeterInfo() {
+        return meterModel != null && !Boolean.TRUE.equals(getSmartStatus()) ? meterModel : null;
     }
 
-    public void setMdMeterInfo(MDMeterInfo mdMeterInfo) {
-        this.mdMeterInfo = mdMeterInfo;
+    /** Compatibility alias while API and approval workflows move to meterModel. */
+    @Deprecated
+    public void setMdMeterInfo(MeterModel mdMeterInfo) {
+        setMeterModel(mdMeterInfo);
     }
 
     public PaymentMode getPaymentMode() {
@@ -451,20 +534,37 @@ public class Meter implements Serializable {
         this.paymentMode = paymentMode;
     }
 
-    public Manufacturer getManufacturer() {
-        return manufacturer;
+    public MeterModel getMeterModel() {
+        return meterModel;
     }
 
-    public void setManufacturer(Manufacturer manufacturer) {
-        this.manufacturer = manufacturer;
+    public void setMeterModel(MeterModel meterModel) {
+        this.meterModel = meterModel;
+        this.meterModelId = meterModel == null ? null : meterModel.getId();
     }
 
-    public SmartMeterInfo getSmartMeterInfo() {
-        return smartMeterInfo;
+    /** Compatibility alias for existing mapper result maps during the cutover. */
+//    @Deprecated
+//    public MeterModel getManufacturer() {
+//        return meterModel;
+//    }
+//
+//    /** Compatibility alias for existing mapper result maps during the cutover. */
+//    @Deprecated
+//    public void setManufacturer(MeterModel meterModel) {
+//        setMeterModel(meterModel);
+//    }
+
+    /** Compatibility alias while API and approval workflows move to meterModel. */
+    @Deprecated
+    public MeterModel getSmartMeterInfo() {
+        return Boolean.TRUE.equals(getSmartStatus()) ? meterModel : null;
     }
 
-    public void setSmartMeterInfo(SmartMeterInfo smartMeterInfo) {
-        this.smartMeterInfo = smartMeterInfo;
+    /** Compatibility alias while API and approval workflows move to meterModel. */
+    @Deprecated
+    public void setSmartMeterInfo(MeterModel smartMeterInfo) {
+        setMeterModel(smartMeterInfo);
     }
 
     public Meter getOldMeterInfo() {
@@ -571,19 +671,19 @@ public class Meter implements Serializable {
         this.outstandingBalance = outstandingBalance;
     }
 
-    public MDMeterInfo getMdMeterVersionInfo() {
+    public MeterModel getMdMeterVersionInfo() {
         return mdMeterVersionInfo;
     }
 
-    public void setMdMeterVersionInfo(MDMeterInfo mdMeterVersionInfo) {
+    public void setMdMeterVersionInfo(MeterModel mdMeterVersionInfo) {
         this.mdMeterVersionInfo = mdMeterVersionInfo;
     }
 
-    public SmartMeterInfo getSmartMeterVersionInfo() {
+    public MeterModel getSmartMeterVersionInfo() {
         return smartMeterVersionInfo;
     }
 
-    public void setSmartMeterVersionInfo(SmartMeterInfo smartMeterVersionInfo) {
+    public void setSmartMeterVersionInfo(MeterModel smartMeterVersionInfo) {
         this.smartMeterVersionInfo = smartMeterVersionInfo;
     }
 }

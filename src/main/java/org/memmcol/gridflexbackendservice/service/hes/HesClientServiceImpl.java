@@ -7,7 +7,7 @@ import org.memmcol.gridflexbackendservice.config.ResponseProperties;
 import org.memmcol.gridflexbackendservice.mapper.HesMapper;
 import org.memmcol.gridflexbackendservice.model.hes.*;
 import org.memmcol.gridflexbackendservice.model.meter.Meter;
-import org.memmcol.gridflexbackendservice.model.meter.SmartMeterInfo;
+import org.memmcol.gridflexbackendservice.model.meterModel.MeterModel;
 import org.memmcol.gridflexbackendservice.model.node.Node;
 import org.memmcol.gridflexbackendservice.model.node.NodeSummary;
 import org.memmcol.gridflexbackendservice.model.user.UserModel;
@@ -401,7 +401,7 @@ public class HesClientServiceImpl implements HesService {
             List<EventType> event_type = hesMapper.getEventType();
 
             // Fetch all model
-            List<SmartMeterInfo> model = hesMapper.getModel(um.getOrgId());
+            List<MeterModel> model = hesMapper.getModel(um.getOrgId());
 
             // Fetch all nodes
             List<Node> flatList =  hesMapper.getAllNode(um.getOrgId());

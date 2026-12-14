@@ -2,7 +2,7 @@ package org.memmcol.gridflexbackendservice.mapper;
 
 import org.apache.ibatis.annotations.*;
 import org.memmcol.gridflexbackendservice.model.hes.*;
-import org.memmcol.gridflexbackendservice.model.meter.SmartMeterInfo;
+import org.memmcol.gridflexbackendservice.model.meterModel.MeterModel;
 import org.memmcol.gridflexbackendservice.model.node.Node;
 import org.memmcol.gridflexbackendservice.model.node.NodeInfo;
 import org.memmcol.gridflexbackendservice.model.vend.MeterView;
@@ -109,7 +109,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -178,8 +177,8 @@ public interface HesMapper {
     })
     List<EventType> getEventType();
 
-    @Select("SELECT DISTINCT meter_model AS meterModel FROM smart_meter_info WHERE org_id = #{orgId}")
-    List<SmartMeterInfo> getModel(UUID orgId);
+    @Select("SELECT DISTINCT meter_model AS meterModel FROM meter_models WHERE org_id = #{orgId}")
+    List<MeterModel> getModel(UUID orgId);
 
     @Select("""
         <script>
@@ -256,7 +255,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -381,7 +379,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -511,7 +508,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -635,7 +631,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -759,7 +754,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -885,7 +879,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -1003,7 +996,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -1121,7 +1113,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -1254,7 +1245,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -1379,7 +1369,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -1502,7 +1491,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -1618,7 +1606,6 @@ public interface HesMapper {
             @Result(property = "meter.region", column = "region"),
             @Result(property = "meter.root", column = "root"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -1737,7 +1724,6 @@ public interface HesMapper {
             @Result(property = "meter.region", column = "region"),
             @Result(property = "meter.root", column = "root"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -1853,7 +1839,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),
@@ -2127,7 +2112,6 @@ public interface HesMapper {
             @Result(property = "meter.nodeId", column = "node_id"),
             @Result(property = "meter.dss", column = "dss"),
             @Result(property = "meter.simNumber", column = "sim_number"),
-            @Result(property = "meter.smartStatus", column = "smart_status"),
             @Result(property = "meter.meterStage", column = "meter_stage"),
             @Result(property = "meter.fixedEnergy", column = "fixed_energy"),
             @Result(property = "meter.meterCategory", column = "meter_category"),

@@ -8,7 +8,6 @@ import org.memmcol.gridflexbackendservice.model.audit.AuditLog;
 import org.memmcol.gridflexbackendservice.model.customer.Customer;
 import org.memmcol.gridflexbackendservice.model.user.UserModel;
 import org.memmcol.gridflexbackendservice.service.audit.SafeAuditService;
-import org.memmcol.gridflexbackendservice.service.manufacturer.ManufacturerServiceImpl;
 import org.memmcol.gridflexbackendservice.thirdPartyService.mapper.OdysseyMapper;
 import org.memmcol.gridflexbackendservice.thirdPartyService.model.MeterReadingModel;
 import org.memmcol.gridflexbackendservice.thirdPartyService.model.OdysseyPaymentModel;

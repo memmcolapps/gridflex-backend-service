@@ -5,7 +5,6 @@ import org.memmcol.gridflexbackendservice.model.band.Band;
 import org.memmcol.gridflexbackendservice.model.hes.Event;
 import org.memmcol.gridflexbackendservice.model.hes.MeterConnEvent;
 import org.memmcol.gridflexbackendservice.model.hes.MeterLastCommunication;
-import org.memmcol.gridflexbackendservice.model.manufacturer.Manufacturer;
 import org.memmcol.gridflexbackendservice.model.meter.Meter;
 import org.memmcol.gridflexbackendservice.model.vend.Transaction;
 
@@ -20,17 +19,17 @@ public interface DashboardMapper {
     @Select("""
     SELECT m.*, 
            mf.id AS mf_id,
-           mf.name AS mf_name,
+           mf.manufacturer AS mf_manufacturer,
            mf.org_id AS mf_org_id,
-           mf.manufacturer_id AS mf_manufacturer_id,
-           mf.contact_person AS mf_contact_person,
-           mf.phone_no AS mf_phone_no,
+           mf.meter_model AS mf_model,
+           mf.meter_class AS mf_class,
+           mf.serial_no AS mf_serial_no,
            t.name AS t_tariff_name,
            t.band_id AS t_band_id,
            b.id AS b_id,
            b.name AS b_name
     FROM meters m
-    LEFT JOIN manufacturers mf ON m.meter_manufacturer = mf.id
+    LEFT JOIN meter_models mf ON m.meter_model_id = mf.id AND m.org_id = mf.org_id
     LEFT JOIN tariffs t ON m.tariff = t.id
     LEFT JOIN bands b ON t.band_id = b.id
     WHERE m.org_id = #{orgId} AND m.meter_stage != 'Pending-created'
@@ -53,11 +52,12 @@ public interface DashboardMapper {
             @Result(property = "updatedAt", column = "updated_at"),
 
             // manufacturer mapping
-            @Result(property = "manufacturer.orgId", column = "mf_org_id"),
-            @Result(property = "manufacturer.name", column = "mf_name"),
-            @Result(property = "manufacturer.manufacturerId", column = "mf_manufacturer_id"),
-            @Result(property = "manufacturer.contactPerson", column = "mf_contact_person"),
-            @Result(property = "manufacturer.phoneNo", column = "mf_phone_no"),
+            @Result(property = "meterModel.id", column = "mf_id"),
+            @Result(property = "meterModel.orgId", column = "mf_org_id"),
+            @Result(property = "meterModel.manufacturer", column = "mf_manufacturer"),
+            @Result(property = "meterModel.meterModel", column = "mf_model"),
+            @Result(property = "meterModel.meterClass", column = "mf_class"),
+            @Result(property = "meterModel.serialNo", column = "mf_serial_no"),
 
             // tariff
             @Result(property = "tariffInfo.name", column = "t_tariff_name"),

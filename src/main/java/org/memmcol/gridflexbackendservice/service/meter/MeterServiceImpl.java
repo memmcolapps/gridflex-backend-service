@@ -14,8 +14,8 @@ import org.memmcol.gridflexbackendservice.model.audit.AuditLog;
 import org.memmcol.gridflexbackendservice.model.customer.Customer;
 import org.memmcol.gridflexbackendservice.model.debit_credit_adjustment.DebitCreditAdjustVersion;
 import org.memmcol.gridflexbackendservice.model.hes.ObisMapping;
-import org.memmcol.gridflexbackendservice.model.manufacturer.Manufacturer;
 import org.memmcol.gridflexbackendservice.model.meter.*;
+import org.memmcol.gridflexbackendservice.model.meterModel.MeterModel;
 import org.memmcol.gridflexbackendservice.model.node.NodeSummary;
 import org.memmcol.gridflexbackendservice.model.node.RegionBhubServiceCenter;
 import org.memmcol.gridflexbackendservice.model.node.SubStationTransformerFeederLine;
@@ -56,6 +56,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -96,6 +97,9 @@ public class MeterServiceImpl implements MeterService {
 
     @Autowired
     private MeterMapper meterMapper;
+
+    @Autowired
+    private MeterModelMapper meterModelMapper;
 
     @Autowired
     private TariffMapper tariffMapper;
@@ -231,14 +235,14 @@ public class MeterServiceImpl implements MeterService {
         if(request.getSimNumber() == null || request.getSimNumber().isBlank()) {
             throw new GlobalExceptionHandler.NotFoundException("Sim number field is required");
         }
-        if(request.getMeterClass() == null || request.getMeterClass().isBlank()) {
-            throw new GlobalExceptionHandler.NotFoundException("Meter class field is required");
+        if (request.getMeterModelId() == null) {
+            throw new GlobalExceptionHandler.NotFoundException("Meter model is required");
         }
-        if(request.getMeterManufacturer() == null || request.getMeterManufacturer().equals("")) {
-            throw new GlobalExceptionHandler.NotFoundException("Meter class field is required");
-        }
-        if(request.getMeterType() == null || request.getMeterType().isBlank()) {
-            throw new GlobalExceptionHandler.NotFoundException("Meter class field is required");
+//        if (request.getModel() == null || request.getModel().isBlank()) {
+//            throw new GlobalExceptionHandler.NotFoundException("Model field is required");
+//        }
+        if(request.getTariffType() == null || request.getTariffType().isBlank()) {
+            throw new GlobalExceptionHandler.NotFoundException("Tariff Type field is required");
         }
         if(request.getOldSgc() == null || request.getOldSgc().isBlank()) {
             throw new GlobalExceptionHandler.NotFoundException("Old sgc field is required");
@@ -260,6 +264,8 @@ public class MeterServiceImpl implements MeterService {
             throw new GlobalExceptionHandler.NotFoundException("New tariff index field is required");
         }
 
+        normalizeAndValidateTariff(request);
+
 //        if(!request.getMeterClass().toLowerCase().contains("single phase")
 //                && !request.getMeterClass().toLowerCase().contains("singlephase")
 //                && !request.getMeterClass().toLowerCase().contains("three phase")
@@ -277,67 +283,184 @@ public class MeterServiceImpl implements MeterService {
 //            request.setMeterClass("Three-Phase");
 //        }
 
-        if(request.getSmartStatus()) {
-            if(request.getSmartMeterInfo() == null){
-                throw new GlobalExceptionHandler.NotFoundException("Smart meter info field is required");
-            }
+//        if(request.getSmartStatus()) {
+//            if(request.getSmartMeterInfo() == null){
+//                throw new GlobalExceptionHandler.NotFoundException("Smart meter info field is required");
+//            }
+//
+//            if(request.getSmartMeterInfo().getMeterModel() == null || request.getSmartMeterInfo().getMeterModel().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("Meter model field is required");
+//            }
+//            if(request.getSmartMeterInfo().getProtocol() == null
+//                    || request.getSmartMeterInfo().getProtocol().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("Protocol field is required");
+//            }
+//            if(request.getSmartMeterInfo().getAuthentication() == null
+//                    || request.getSmartMeterInfo().getAuthentication().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("Authentication field is required");
+//            }
+//            if(request.getSmartMeterInfo().getPassword() == null
+//                    || request.getSmartMeterInfo().getPassword().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("Password field is required");
+//            }
+//        }
 
-            if(request.getSmartMeterInfo().getMeterModel() == null || request.getSmartMeterInfo().getMeterModel().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("Meter model field is required");
-            }
-            if(request.getSmartMeterInfo().getProtocol() == null
-                    || request.getSmartMeterInfo().getProtocol().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("Protocol field is required");
-            }
-            if(request.getSmartMeterInfo().getAuthentication() == null
-                    || request.getSmartMeterInfo().getAuthentication().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("Authentication field is required");
-            }
-            if(request.getSmartMeterInfo().getPassword() == null
-                    || request.getSmartMeterInfo().getPassword().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("Password field is required");
-            }
+
+//        if(request.getMeterClass().equalsIgnoreCase("md")) {
+//            if(request.getMdMeterInfo() == null){
+//                throw new GlobalExceptionHandler.NotFoundException("MD meter info field is required");
+//            }
+//
+//            if(request.getMdMeterInfo().getCtRatioNum() == null || request.getMdMeterInfo().getCtRatioNum().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("CT ratio Numerator field is required");
+//            }
+//            if(request.getMdMeterInfo().getCtRatioDenom() == null || request.getMdMeterInfo().getCtRatioDenom().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("CT ratio Denominator field is required");
+//            }
+//            if(request.getMdMeterInfo().getVoltRatioDenom() == null || request.getMdMeterInfo().getVoltRatioDenom().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("Volt ratio Denominator field is required");
+//            }
+//            if(request.getMdMeterInfo().getVoltRatioNum() == null || request.getMdMeterInfo().getVoltRatioNum().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("Volt ratio Numerator field is required");
+//            }
+////            if(request.getMdMeterInfo().getMultiplier() == null || request.getMdMeterInfo().getMultiplier().isBlank()){
+////                throw new GlobalExceptionHandler.NotFoundException("Multiplier field is required");
+////            }
+//
+//            if(request.getMdMeterInfo().getMeterRating() == null || request.getMdMeterInfo().getMeterRating().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("Meter rating field is required");
+//            }
+//            if(request.getMdMeterInfo().getInitialReading() == null || request.getMdMeterInfo().getInitialReading().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("Initial reading field is required");
+//            }
+//            if(request.getMdMeterInfo().getDial() == null || request.getMdMeterInfo().getDial().isBlank()){
+//                throw new GlobalExceptionHandler.NotFoundException("Dial field is required");
+//            }
+//        }
+    }
+
+    /**
+     * Enforces the meter tariff rule.
+     *
+     * <p>{@code tariff_type} is either {@code single} or {@code dual} (case-insensitive on input,
+     * always stored lowercase). A blank value defaults to {@code single}. A {@code single} meter
+     * has all six {@code dual_*} fields forced to {@code null} server-side, whatever the client
+     * sent. A {@code dual} meter must supply every single-tariff field and every dual-tariff
+     * field.</p>
+     *
+     * <p>This applies to {@code meters.tariff_type} only and is unrelated to
+     * {@code tariffs.tariff_type}.</p>
+     */
+    private void normalizeAndValidateTariff(Meter request) {
+        String raw = request.getTariffType();
+        String tariffType = (raw == null || raw.isBlank()) ? "single tariff" : raw.trim().toLowerCase();
+
+        if (!"single tariff".equalsIgnoreCase(tariffType) && !"dual tariff".equalsIgnoreCase(tariffType)) {
+            throw new GlobalExceptionHandler.NotFoundException(
+                    "Tariff type must be either 'single tariff' or 'dual tariff'");
+        }
+        request.setTariffType(tariffType);
+
+        if ("single tariff".equalsIgnoreCase(tariffType)) {
+            // Single tariff carries no dual fields.
+            request.setDualOldSgc(null);
+            request.setDualNewSgc(null);
+            request.setDualOldKrn(null);
+            request.setDualNewKrn(null);
+            request.setDualOldTariffIndex(null);
+            request.setDualNewTariffIndex(null);
+            return;
         }
 
+        // Dual tariff: both the single and the dual fields are required.
+        if (isBlank(request.getOldSgc())) {
+            throw new GlobalExceptionHandler.NotFoundException("Old sgc field is required for a dual tariff meter");
+        }
+        if (isBlank(request.getNewSgc())) {
+            throw new GlobalExceptionHandler.NotFoundException("New sgc field is required for a dual tariff meter");
+        }
+        if (isBlank(request.getOldKrn())) {
+            throw new GlobalExceptionHandler.NotFoundException("Old krn field is required for a dual tariff meter");
+        }
+        if (isBlank(request.getNewKrn())) {
+            throw new GlobalExceptionHandler.NotFoundException("New krn field is required for a dual tariff meter");
+        }
+        if (request.getOldTariffIndex() == null) {
+            throw new GlobalExceptionHandler.NotFoundException("Old tariff index field is required for a dual tariff meter");
+        }
+        if (request.getNewTariffIndex() == null) {
+            throw new GlobalExceptionHandler.NotFoundException("New tariff index field is required for a dual tariff meter");
+        }
 
-        if(request.getMeterClass().equalsIgnoreCase("md")) {
-            if(request.getMdMeterInfo() == null){
-                throw new GlobalExceptionHandler.NotFoundException("MD meter info field is required");
-            }
+        if (isBlank(request.getDualOldSgc())) {
+            throw new GlobalExceptionHandler.NotFoundException("Dual old sgc field is required for a dual tariff meter");
+        }
+        if (isBlank(request.getDualNewSgc())) {
+            throw new GlobalExceptionHandler.NotFoundException("Dual new sgc field is required for a dual tariff meter");
+        }
+        if (isBlank(request.getDualOldKrn())) {
+            throw new GlobalExceptionHandler.NotFoundException("Dual old krn field is required for a dual tariff meter");
+        }
+        if (isBlank(request.getDualNewKrn())) {
+            throw new GlobalExceptionHandler.NotFoundException("Dual new krn field is required for a dual tariff meter");
+        }
+        if (request.getDualOldTariffIndex() == null) {
+            throw new GlobalExceptionHandler.NotFoundException("Dual old tariff index field is required for a dual tariff meter");
+        }
+        if (request.getDualNewTariffIndex() == null) {
+            throw new GlobalExceptionHandler.NotFoundException("Dual new tariff index field is required for a dual tariff meter");
+        }
+    }
 
-            if(request.getMdMeterInfo().getCtRatioNum() == null || request.getMdMeterInfo().getCtRatioNum().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("CT ratio Numerator field is required");
-            }
-            if(request.getMdMeterInfo().getCtRatioDenom() == null || request.getMdMeterInfo().getCtRatioDenom().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("CT ratio Denominator field is required");
-            }
-            if(request.getMdMeterInfo().getVoltRatioDenom() == null || request.getMdMeterInfo().getVoltRatioDenom().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("Volt ratio Denominator field is required");
-            }
-            if(request.getMdMeterInfo().getVoltRatioNum() == null || request.getMdMeterInfo().getVoltRatioNum().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("Volt ratio Numerator field is required");
-            }
-//            if(request.getMdMeterInfo().getMultiplier() == null || request.getMdMeterInfo().getMultiplier().isBlank()){
-//                throw new GlobalExceptionHandler.NotFoundException("Multiplier field is required");
-//            }
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
 
-            if(request.getMdMeterInfo().getMeterRating() == null || request.getMdMeterInfo().getMeterRating().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("Meter rating field is required");
-            }
-            if(request.getMdMeterInfo().getInitialReading() == null || request.getMdMeterInfo().getInitialReading().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("Initial reading field is required");
-            }
-            if(request.getMdMeterInfo().getDial() == null || request.getMdMeterInfo().getDial().isBlank()){
-                throw new GlobalExceptionHandler.NotFoundException("Dial field is required");
-            }
+    /**
+     * The {@code model} payload argument is the meter model name. It must match
+     * the model selected by {@code meterModelId}.
+     */
+    private void validateModelArgument(String model, MeterModel meterModel) {
+        if (model == null || model.isBlank()) {
+            throw new GlobalExceptionHandler.NotFoundException("Model field is required");
+        }
+        if (meterModel == null) {
+            throw new GlobalExceptionHandler.NotFoundException("Meter model not found");
+        }
+        if (meterModel.getMeterModel() == null
+                || !model.trim().equalsIgnoreCase(meterModel.getMeterModel().trim())) {
+            throw new GlobalExceptionHandler.NotFoundException(
+                    "Model '" + model.trim() + "' does not match the selected meter model");
         }
     }
 
     private void validateMeterRequest(Meter request, UserModel user) {
-        Manufacturer manufacturer = meterMapper.getMeterManufacturer(request.getMeterManufacturer());
-        if (manufacturer == null) {
-            throw new GlobalExceptionHandler.NotFoundException("Meter manufacturer not found");
+        MeterModel meterModel = meterModelMapper.findById(request.getMeterModelId(), user.getOrgId());
+        if (meterModel == null) {
+            throw new GlobalExceptionHandler.NotFoundException("Meter model not found");
         }
+
+        request.setMeterModel(meterModel);
+        // Normalize the ID from the organization-scoped meter model lookup.
+        request.setMeterModelId(meterModel.getId());
+        String clazz = meterModel.getMeterClass();
+        if (clazz == null || clazz.isBlank()) {
+            throw new GlobalExceptionHandler.NotFoundException("Meter class is missing from the selected meter model");
+        }
+        if (clazz.equalsIgnoreCase("single phase")
+                || clazz.equalsIgnoreCase("singlephase")
+                || clazz.equalsIgnoreCase("single-phase")) {
+            clazz = "Single-Phase";
+        } else if (clazz.equalsIgnoreCase("three phase")
+                || clazz.equalsIgnoreCase("threephase")
+                || clazz.equalsIgnoreCase("three-phase")) {
+            clazz = "Three-Phase";
+        } else if (clazz.equalsIgnoreCase("md")) {
+            clazz = "MD";
+        } else {
+            throw new GlobalExceptionHandler.NotFoundException("Meter class not supported");
+        }
+        request.setMeterClass(clazz);
 
         Meter existing = meterMapper.getMeter(user.getOrgId(), null, request.getMeterNumber().trim(), null, null, request.getSimNumber(), user.getNodeInfo().getNodeId());
         if (existing != null) {
@@ -347,48 +470,26 @@ public class MeterServiceImpl implements MeterService {
 //            throw new GlobalExceptionHandler.NotFoundException("Sim Number "+status.getExistDesc());
 //        }
 
-        String clazz = request.getMeterClass();
         String category = request.getMeterCategory();
         String type = request.getMeterType();
 
-        if (category.equalsIgnoreCase("prepaid")){
+//        if (category.equalsIgnoreCase("prepaid")){
             request.setMeterCategory("Prepaid");
-        }
+//        }
 
-        if (type.equalsIgnoreCase("Electricity")){
+//        if (type.equalsIgnoreCase("Electricity")){
             request.setMeterType("Electricity");
-        }
+//        }
 
-        if (clazz.equalsIgnoreCase("single phase")
-                || clazz.equalsIgnoreCase("singlephase")
-                || clazz.equalsIgnoreCase("single-phase")){
-            request.setMeterClass("Single-Phase");
-        }
-
-        if (clazz.equalsIgnoreCase("three phase")
-                || clazz.equalsIgnoreCase("threephase")
-                || clazz.equalsIgnoreCase("three-phase")){
-            request.setMeterClass("Three-Phase");
-        }
-
-        if (!clazz.equalsIgnoreCase("md") &&
-                !clazz.equalsIgnoreCase("single-phase") &&
-                !clazz.equalsIgnoreCase("three-phase")) {
-            throw new GlobalExceptionHandler.NotFoundException(
-                    "Meter class not supported");
+//        if (!request.getMeterCategory().equalsIgnoreCase("Prepaid")) {
 //            throw new GlobalExceptionHandler.NotFoundException(
-//                    "Meter class must be one of: MD, single-phase, or three-phase");
-        }
-
-        if (!request.getMeterCategory().equalsIgnoreCase("Prepaid")) {
-            throw new GlobalExceptionHandler.NotFoundException(
-                    "Meter category not supported");
-        }
-
-        if (!request.getMeterType().equalsIgnoreCase("Electricity")) {
-            throw new GlobalExceptionHandler.NotFoundException(
-                    "Meter type not supported");
-        }
+//                    "Meter category not supported");
+//        }
+//
+//        if (!request.getMeterType().equalsIgnoreCase("Electricity")) {
+//            throw new GlobalExceptionHandler.NotFoundException(
+//                    "Meter type not supported");
+//        }
 
         // Default states
         request.setStatus("Active");
@@ -400,53 +501,95 @@ public class MeterServiceImpl implements MeterService {
     }
 
     private void insertMDMeterInfo(Meter request, UserModel user) {
-
-        if (request.getMdMeterInfo().getLongitude() != null) {
-            double longitude = Double.parseDouble(request.getMdMeterInfo().getLongitude());
-            if (longitude < -180 || longitude > 180) {
-                throw new IllegalArgumentException(
-                        "Longitude must be between -180 and 180"
-                );
-            }
+        log.info("Meter Request {} ", request);
+        MeterModel md = request.getMeterModel();
+        if (md == null) {
+            throw new GlobalExceptionHandler.NotFoundException(
+                    "MD meter configuration (CT/VT ratio, rating, initial reading and dial) is required for an MD meter");
         }
 
-        if (request.getMdMeterInfo().getLatitude() != null) {
-            double latitude = Double.parseDouble(request.getMdMeterInfo().getLongitude());
-            if (latitude < -90 || latitude > 90) {
-                throw new IllegalArgumentException(
-                        "Latitude must be between -90 and 90"
-                );
-            }
-        }
+        validateGeoCoordinate(md.getLongitude(), "Longitude", new BigDecimal("-180"), new BigDecimal("180"));
+        validateGeoCoordinate(md.getLatitude(), "Latitude", new BigDecimal("-90"), new BigDecimal("90"));
 
-        request.getMdMeterInfo().setMeterId(request.getId());
-        request.getMdMeterInfo().setOrgId(user.getOrgId());
-        request.getMdMeterInfo().setCreatedBy(user.getId());
-        double ctRatioNumerator = Double.parseDouble(request.getMdMeterInfo().getCtRatioNum());
-        double ctRatioDenominator = Double.parseDouble(request.getMdMeterInfo().getCtRatioDenom());
-        double vtRatioNumerator = Double.parseDouble(request.getMdMeterInfo().getVoltRatioNum());
-        double vtRatioDenominator = Double.parseDouble(request.getMdMeterInfo().getVoltRatioDenom());
-        double multiplier = (ctRatioNumerator / ctRatioDenominator) * (vtRatioNumerator / vtRatioDenominator);
-        BigDecimal rounded = BigDecimal.valueOf(multiplier).setScale(2 , RoundingMode.HALF_UP);
-        request.getMdMeterInfo().setMultiplier(rounded.toString());
-        request.getMdMeterInfo().setMeterStage("Pending-created");
-        request.getMdMeterInfo().setDescription("Newly Added");
+        md.setMeterId(request.getId());
+        md.setOrgId(user.getOrgId());
+        md.setCreatedBy(user.getId());
 
-        int inserted = meterMapper.insertMDMeterInfoVersion(request.getMdMeterInfo());
+        requirePositiveRatio(md.getCtRationNumerator(), "CT ratio numerator");
+        requirePositiveRatio(md.getCtRationDenominator(), "CT ratio denominator");
+        requirePositiveRatio(md.getVtRationNumerator(), "VT ratio numerator");
+        requirePositiveRatio(md.getVtRationDenominator(), "VT ratio denominator");
+
+        md.setMultiplier(computeMultiplier(md));
+        md.setMeterStage("Pending-created");
+        md.setDescription("Newly Added");
+
+        int inserted = meterMapper.insertMDMeterInfoVersion(md);
         if (inserted == 0) {
             throw new GlobalExceptionHandler.NotFoundException(meterName + " MD data " + status.getRegFailureDesc());
         }
     }
 
+    private static void validateGeoCoordinate(BigDecimal value, String label, BigDecimal min, BigDecimal max) {
+        if (value == null) {
+            return;
+        }
+        if (value.compareTo(min) < 0 || value.compareTo(max) > 0) {
+            throw new IllegalArgumentException(label + " must be between " + min + " and " + max);
+        }
+    }
+
+    private static void requirePositiveRatio(BigDecimal value, String label) {
+        if (value == null || value.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new GlobalExceptionHandler.NotFoundException(label + " must be greater than zero");
+        }
+    }
+
+    /**
+     * Parses a numeric cell/field into a BigDecimal, returning null when it is absent.
+     */
+    private static BigDecimal parseDecimal(String value, String label) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return new BigDecimal(value.trim());
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException(label + " must be a valid number");
+        }
+    }
+
+    /**
+     * multiplier = (CT num / CT denom) * (VT num / VT denom), rounded to 2 decimal places.
+     */
+    private static BigDecimal computeMultiplier(MeterModel md) {
+        BigDecimal ctRatio = md.getCtRationNumerator().divide(
+                md.getCtRationDenominator(), 10, RoundingMode.HALF_UP);
+        BigDecimal vtRatio = md.getVtRationNumerator().divide(
+                md.getVtRationDenominator(), 10, RoundingMode.HALF_UP);
+        return ctRatio.multiply(vtRatio).setScale(2, RoundingMode.HALF_UP);
+    }
+
     private void insertSmartMeterInfo(Meter request, UserModel user) {
-        request.getSmartMeterInfo().setMeterId(request.getId());
-        request.getSmartMeterInfo().setOrgId(user.getOrgId());
-        request.getSmartMeterInfo().setCreatedBy(user.getId());
-        request.getSmartMeterInfo().setMeterStage("Pending-created");
-        request.getSmartMeterInfo().setDescription("Newly Added");
+
+        if (request.getMeterModel() == null) {
+            throw new GlobalExceptionHandler.NotFoundException(
+                    "Smart meter configuration (meter model, protocol, authentication and password) is required");
+        }
+
+        MeterModel smartMeter = request.getMeterModel();
+        if (smartMeter == null) {
+            throw new GlobalExceptionHandler.NotFoundException(
+                    "Smart meter configuration (meter model, protocol, authentication and password) is required");
+        }
+        smartMeter.setMeterId(request.getId());
+        smartMeter.setOrgId(user.getOrgId());
+        smartMeter.setCreatedBy(user.getId());
+        smartMeter.setMeterStage("Pending-created");
+        smartMeter.setDescription("Newly Added");
 //        request.getSmartMeterInfo().setPassword(passwordEncoder.encode(request.getSmartMeterInfo().getPassword()));
 
-        int inserted = meterMapper.insertSmartMeterInfoVersion(request.getSmartMeterInfo());
+        int inserted = meterMapper.insertSmartMeterInfoVersion(smartMeter);
         if (inserted == 0) {
             throw new GlobalExceptionHandler.NotFoundException(meterName + " Smart data " + status.getRegFailureDesc());
         }
@@ -476,6 +619,16 @@ public class MeterServiceImpl implements MeterService {
             if (existingMeter == null) {
                 throw new GlobalExceptionHandler.NotFoundException("Meter not found or You do not have permission to edit");
             }
+
+            // The `model` payload argument is required and must match this meter's meter model.
+            if (request.getModel() == null || request.getModel().isBlank()) {
+                throw new GlobalExceptionHandler.NotFoundException("Model field is required");
+            }
+            if (existingMeter.getMeterModelId() != null) {
+                validateModelArgument(request.getModel(),
+                        meterModelMapper.findById(existingMeter.getMeterModelId(), user.getOrgId()));
+            }
+
             // Insert or update meter version
             int result;
             if (existingMeter.getMeterStage().contains("Pending")
@@ -504,7 +657,6 @@ public class MeterServiceImpl implements MeterService {
             // Prepare meter update data
             request.setType("NON-VIRTUAL");
             request.setStatus("Active");
-            MeterDesc = buildChangeDescription(existingMeter, request);
             request.setDescription("Meter edited");
             request.setCreatedBy(user.getId());
 
@@ -520,21 +672,28 @@ public class MeterServiceImpl implements MeterService {
                 request.setDescription(meterStage);
             }
 
+            // Single/dual tariff rule. Runs after the stage handlers, which copy the
+            // single-tariff fields from the existing meter for assigned meters.
+            normalizeAndValidateTariff(request);
+
+            // Built after normalisation so tariff type / dual field changes are logged.
+            MeterDesc = buildChangeDescription(existingMeter, request);
+
             request.setMeterStage(meterStage);
             int res = meterMapper.updateMeter(meterStage, request.getId(), request.getUpdatedAt(), request.getStatus());
             result = meterMapper.insertMeterVersion(request);
             if (result == 0 || res == 0) throw new GlobalExceptionHandler.NotFoundException(meterName + " " + status.getUpdateFailureDesc());
 
             // Handle MD meter-specific logic
-            if (request.getMdMeterInfo() != null
-                    && request.getMeterClass().equalsIgnoreCase("md")){
-                MDDesc = handleMDMeterInfo(request, nodeType, existingMeter, user, meterStage);
-            }
-
-            // Handle smart meter-specific logic
-            if (request.getSmartMeterInfo() != null && request.getSmartStatus()){
-                SmartDesc = handleSmartMeterInfo(request, nodeType, existingMeter, user, meterStage);
-            }
+//            if (request.getMdMeterInfo() != null
+//                    && request.getMeterClass().equalsIgnoreCase("md")){
+//                MDDesc = handleMDMeterInfo(request, nodeType, existingMeter, user, meterStage);
+//            }
+//
+//            // Handle smart meter-specific logic
+//            if (request.getSmartMeterInfo() != null && request.getSmartStatus()){
+//                SmartDesc = handleSmartMeterInfo(request, nodeType, existingMeter, user, meterStage);
+//            }
 
             if(request.getPaymentMode() != null
                     && "Prepaid".equalsIgnoreCase(request.getMeterCategory())
@@ -616,18 +775,29 @@ public class MeterServiceImpl implements MeterService {
             request.setDss(existingMeter.getDss());
             request.setMeterNumber(existingMeter.getMeterNumber());
             request.setSimNumber(existingMeter.getSimNumber());
-            request.setMeterManufacturer(existingMeter.getMeterManufacturer());
+//            request.setMeterManufacturer(existingMeter.getMeterManufacturer());
+            request.setMeterModelId(existingMeter.getMeterModelId());
             request.setOldTariffIndex(existingMeter.getOldTariffIndex());
             request.setNewTariffIndex(existingMeter.getNewTariffIndex());
             request.setNewKrn(existingMeter.getNewKrn());
             request.setOldKrn(existingMeter.getOldKrn());
             request.setNewSgc(existingMeter.getNewSgc());
             request.setOldSgc(existingMeter.getOldSgc());
+            // Tariff type and dual fields are inherited like the single-tariff fields, so an
+            // edit that omits them cannot silently convert a dual meter back to single.
+            request.setTariffType(existingMeter.getTariffType());
+            request.setDualOldSgc(existingMeter.getDualOldSgc());
+            request.setDualNewSgc(existingMeter.getDualNewSgc());
+            request.setDualOldKrn(existingMeter.getDualOldKrn());
+            request.setDualNewKrn(existingMeter.getDualNewKrn());
+            request.setDualOldTariffIndex(existingMeter.getDualOldTariffIndex());
+            request.setDualNewTariffIndex(existingMeter.getDualNewTariffIndex());
             request.setMeterType(existingMeter.getMeterType());
             request.setMeterClass(existingMeter.getMeterClass());
             request.setMeterCategory(existingMeter.getMeterCategory());
             request.setSmartStatus(existingMeter.getSmartStatus());
-            request.setMeterManufacturer(existingMeter.getMeterManufacturer());
+//            request.setMeterManufacturer(existingMeter.getMeterManufacturer());
+            request.setMeterModelId(existingMeter.getMeterModelId());
 
             Tariff tariff = tariffMapper.getApproveTariff(request.getTariff());
             if(tariff == null){
@@ -636,81 +806,81 @@ public class MeterServiceImpl implements MeterService {
             request.setTariff(tariff.getId());
     }
 
-    private String handleSmartMeterInfo(Meter request, String nodeType, Meter existingMeter, UserModel user, String meterStage) {
-        String SmartDesc = "";
-        if (nodeType.equalsIgnoreCase("Region")
-                || nodeType.equalsIgnoreCase("Root")
-                || nodeType.equalsIgnoreCase("Business hub")) {
-            UUID meterId = request.getId();
-            request.getSmartMeterInfo().setMeterId(meterId);
-            request.getSmartMeterInfo().setOrgId(user.getOrgId());
-            request.getSmartMeterInfo().setMeterStage(meterStage);
-            request.getSmartMeterInfo().setCreatedBy(user.getId());
+//    private String handleSmartMeterInfo(Meter request, String nodeType, Meter existingMeter, UserModel user, String meterStage) {
+//        String SmartDesc = "";
+//        if (nodeType.equalsIgnoreCase("Region")
+//                || nodeType.equalsIgnoreCase("Root")
+//                || nodeType.equalsIgnoreCase("Business hub")) {
+//            UUID meterId = request.getId();
+//            request.getSmartMeterInfo().setMeterId(meterId);
+//            request.getSmartMeterInfo().setOrgId(user.getOrgId());
+//            request.getSmartMeterInfo().setMeterStage(meterStage);
+//            request.getSmartMeterInfo().setCreatedBy(user.getId());
+//
+//            if(existingMeter.getSmartMeterInfo() == null){
+//                SmartMeterInfo smart = new SmartMeterInfo();
+//                smart.setMeterModel(request.getSmartMeterInfo().getMeterModel());
+//                smart.setProtocol(request.getSmartMeterInfo().getProtocol());
+//                smart.setAuthentication(request.getSmartMeterInfo().getAuthentication());
+//                smart.setPassword(request.getSmartMeterInfo().getPassword());
+//
+//                existingMeter.setSmartMeterInfo(smart);
+//            }
+//            SmartDesc = buildSmartMeterInfoChangeDescription(existingMeter.getSmartMeterInfo(), request.getSmartMeterInfo());
+//            request.getSmartMeterInfo().setDescription("Pending edited");
+//            int mdResult2 = meterMapper.insertSmartMeterInfoVersion(request.getSmartMeterInfo());
+//            if (mdResult2 == 0) {
+//                throw new GlobalExceptionHandler.NotFoundException(meterName + " MD data " + status.getUpdateFailureDesc());
+//            }
+//        }
+//        return SmartDesc;
+//    }
 
-            if(existingMeter.getSmartMeterInfo() == null){
-                SmartMeterInfo smart = new SmartMeterInfo();
-                smart.setMeterModel(request.getSmartMeterInfo().getMeterModel());
-                smart.setProtocol(request.getSmartMeterInfo().getProtocol());
-                smart.setAuthentication(request.getSmartMeterInfo().getAuthentication());
-                smart.setPassword(request.getSmartMeterInfo().getPassword());
-
-                existingMeter.setSmartMeterInfo(smart);
-            }
-            SmartDesc = buildSmartMeterInfoChangeDescription(existingMeter.getSmartMeterInfo(), request.getSmartMeterInfo());
-            request.getSmartMeterInfo().setDescription("Pending edited");
-            int mdResult2 = meterMapper.insertSmartMeterInfoVersion(request.getSmartMeterInfo());
-            if (mdResult2 == 0) {
-                throw new GlobalExceptionHandler.NotFoundException(meterName + " MD data " + status.getUpdateFailureDesc());
-            }
-        }
-        return SmartDesc;
-    }
-
-    private String handleMDMeterInfo(Meter request, String nodeType, Meter existingMeter, UserModel user, String meterStage) {
-        String MDDesc = "";
-        if (nodeType.equalsIgnoreCase("Business hub")
-                || nodeType.equalsIgnoreCase("Root")
-                || nodeType.equalsIgnoreCase("Region")
-        ) {
-            UUID meterId = request.getId();
-            request.getMdMeterInfo().setMeterId(meterId);
-            request.getMdMeterInfo().setOrgId(user.getOrgId());
-            request.getMdMeterInfo().setMeterStage(meterStage);
-            request.getMdMeterInfo().setCreatedBy(user.getId());
-            double ctRatioNumerator = Double.parseDouble(request.getMdMeterInfo().getCtRatioNum());
-            double ctRatioDenominator = Double.parseDouble(request.getMdMeterInfo().getCtRatioDenom());
-            double vtRatioNumerator = Double.parseDouble(request.getMdMeterInfo().getVoltRatioNum());
-            double vtRatioDenominator = Double.parseDouble(request.getMdMeterInfo().getVoltRatioDenom());
-            double multiplier = (ctRatioNumerator / ctRatioDenominator) * (vtRatioNumerator / vtRatioDenominator);
-            BigDecimal rounded = BigDecimal.valueOf(multiplier).setScale(2, RoundingMode.HALF_UP);
-
-            if(existingMeter.getMdMeterInfo() == null) {
-                MDMeterInfo md = new MDMeterInfo();
-
-                md.setCtRatioNum(String.valueOf(ctRatioNumerator));
-                md.setCtRatioDenom(String.valueOf(ctRatioDenominator));
-                md.setVoltRatioNum(String.valueOf(vtRatioNumerator));
-                md.setVoltRatioDenom(String.valueOf(vtRatioDenominator));
-                md.setMultiplier(rounded.toString());
-                md.setMeterRating(request.getMdMeterInfo().getMeterRating());
-                md.setInitialReading(request.getMdMeterInfo().getInitialReading());
-                md.setDial(request.getMdMeterInfo().getDial());
-                md.setLatitude(request.getMdMeterInfo().getLatitude());
-                md.setLongitude(request.getMdMeterInfo().getLongitude());
-
-                existingMeter.setMdMeterInfo(md);
-            }
-            MDDesc = buildMDMeterInfoChangeDescription(existingMeter.getMdMeterInfo(), request.getMdMeterInfo());
-            request.getMdMeterInfo().setDescription("Pending edited");
-            request.getMdMeterInfo().setMultiplier(rounded.toString());
-
-            int mdResult2 = meterMapper.insertMDMeterInfoVersion(request.getMdMeterInfo());
-            if (mdResult2 == 0) {
-                throw new GlobalExceptionHandler.NotFoundException(meterName + " MD data " + status.getUpdateFailureDesc());
-            }
-        }
-        return MDDesc;
-    }
+//    private String handleMDMeterInfo(Meter request, String nodeType, Meter existingMeter, UserModel user, String meterStage) {
+//        String MDDesc = "";
+//        if (nodeType.equalsIgnoreCase("Business hub")
+//                || nodeType.equalsIgnoreCase("Root")
+//                || nodeType.equalsIgnoreCase("Region")
+//        ) {
+//            UUID meterId = request.getId();
+//            request.getMdMeterInfo().setMeterId(meterId);
+//            request.getMdMeterInfo().setOrgId(user.getOrgId());
+//            request.getMdMeterInfo().setMeterStage(meterStage);
+//            request.getMdMeterInfo().setCreatedBy(user.getId());
+//            double ctRatioNumerator = Double.parseDouble(request.getMdMeterInfo().getCtRatioNum());
+//            double ctRatioDenominator = Double.parseDouble(request.getMdMeterInfo().getCtRatioDenom());
+//            double vtRatioNumerator = Double.parseDouble(request.getMdMeterInfo().getVoltRatioNum());
+//            double vtRatioDenominator = Double.parseDouble(request.getMdMeterInfo().getVoltRatioDenom());
+//            double multiplier = (ctRatioNumerator / ctRatioDenominator) * (vtRatioNumerator / vtRatioDenominator);
+//            BigDecimal rounded = BigDecimal.valueOf(multiplier).setScale(2, RoundingMode.HALF_UP);
+//
+//            if(existingMeter.getMdMeterInfo() == null) {
+//                MDMeterInfo md = new MDMeterInfo();
+//
+//                md.setCtRatioNum(String.valueOf(ctRatioNumerator));
+//                md.setCtRatioDenom(String.valueOf(ctRatioDenominator));
+//                md.setVoltRatioNum(String.valueOf(vtRatioNumerator));
+//                md.setVoltRatioDenom(String.valueOf(vtRatioDenominator));
+//                md.setMultiplier(rounded.toString());
+//                md.setMeterRating(request.getMdMeterInfo().getMeterRating());
+//                md.setInitialReading(request.getMdMeterInfo().getInitialReading());
+//                md.setDial(request.getMdMeterInfo().getDial());
+//                md.setLatitude(request.getMdMeterInfo().getLatitude());
+//                md.setLongitude(request.getMdMeterInfo().getLongitude());
+//
+//                existingMeter.setMdMeterInfo(md);
+//            }
+//            MDDesc = buildMDMeterInfoChangeDescription(existingMeter.getMdMeterInfo(), request.getMdMeterInfo());
+//            request.getMdMeterInfo().setDescription("Pending edited");
+//            request.getMdMeterInfo().setMultiplier(rounded.toString());
+//
+//            int mdResult2 = meterMapper.insertMDMeterInfoVersion(request.getMdMeterInfo());
+//            if (mdResult2 == 0) {
+//                throw new GlobalExceptionHandler.NotFoundException(meterName + " MD data " + status.getUpdateFailureDesc());
+//            }
+//        }
+//        return MDDesc;
+//    }
 
     private void handlePaymentMode(Meter request, String nodeType, Meter existingMeter, UserModel user) {
         if (nodeType.equalsIgnoreCase("Region")
@@ -812,10 +982,9 @@ public class MeterServiceImpl implements MeterService {
                 throw new GlobalExceptionHandler.NotFoundException("Meter number (" + request.getMeterNumber() + ") already exist");
             }
 
-            Manufacturer isManufacturer = meterMapper.findManufacturerById(
-                    request.getMeterManufacturer(), user.getOrgId());
-            if (isManufacturer == null){
-                throw new GlobalExceptionHandler.NotFoundException("Manufacturer " +status.getNotFoundDesc());
+            MeterModel model = meterModelMapper.findById(request.getMeterModelId(), user.getOrgId());
+            if (model == null){
+                throw new GlobalExceptionHandler.NotFoundException("Meter model " +status.getNotFoundDesc());
             }
             request.setRoot(existingMeter.getRoot());
             request.setRegion(existingMeter.getRegion());
@@ -839,10 +1008,9 @@ public class MeterServiceImpl implements MeterService {
                 throw new GlobalExceptionHandler.NotFoundException("Meter number (" + request.getMeterNumber() + ") already exist");
             }
 
-            Manufacturer isManufacturer = meterMapper.findManufacturerById(
-                    request.getMeterManufacturer(), user.getOrgId());
-            if (isManufacturer == null){
-                throw new GlobalExceptionHandler.NotFoundException("Manufacturer " +status.getNotFoundDesc());
+            MeterModel model = meterModelMapper.findById(request.getMeterModelId(), user.getOrgId());
+            if (model == null){
+                throw new GlobalExceptionHandler.NotFoundException("Meter model " +status.getNotFoundDesc());
             }
             request.setRoot(existingMeter.getRoot());
             request.setRegion(existingMeter.getRegion());
@@ -957,9 +1125,9 @@ public class MeterServiceImpl implements MeterService {
             if (manufacturer != null && !manufacturer.isEmpty()) {
                 meterStream = meterStream.filter(u ->
                         containsIgnoreCase(u.getMeterManufacturerName(), manufacturer)
-                                || (u.getMeterManufacturer() != null && containsIgnoreCase(u.getMeterManufacturer().toString(), manufacturer))
-                                || (u.getManufacturer() != null && containsIgnoreCase(u.getManufacturer().getName(), manufacturer))
-                                || (u.getManufacturer() != null && containsIgnoreCase(u.getManufacturer().getManufacturerId(), manufacturer)));
+                                || (u.getMeterModelId() != null && containsIgnoreCase(u.getMeterModelId().toString(), manufacturer))
+                                || (u.getMeterModel() != null && containsIgnoreCase(u.getMeterModel().getManufacturer(), manufacturer))
+                                || (u.getMeterModel() != null && containsIgnoreCase(u.getMeterModel().getSerialNo(), manufacturer)));
             }
 
             if (state != null && !state.isEmpty()) {
@@ -1049,9 +1217,9 @@ public class MeterServiceImpl implements MeterService {
                 || containsIgnoreCase(meter.getMeterStage(), search)
                 || containsIgnoreCase(meter.getStatus(), search)
                 || containsIgnoreCase(meter.getMeterManufacturerName(), search)
-                || (meter.getMeterManufacturer() != null && containsIgnoreCase(meter.getMeterManufacturer().toString(), search))
-                || (meter.getManufacturer() != null && containsIgnoreCase(meter.getManufacturer().getName(), search))
-                || (meter.getManufacturer() != null && containsIgnoreCase(meter.getManufacturer().getManufacturerId(), search));
+                || (meter.getMeterModelId() != null && containsIgnoreCase(meter.getMeterModelId().toString(), search))
+                || (meter.getMeterModel() != null && containsIgnoreCase(meter.getMeterModel().getManufacturer(), search))
+                || (meter.getMeterModel() != null && containsIgnoreCase(meter.getMeterModel().getSerialNo(), search));
     }
 
     private List<Meter> sortMeters(List<Meter> meters, String sortBy, String sortDirection) {
@@ -1104,7 +1272,7 @@ public class MeterServiceImpl implements MeterService {
             case "meternumber" -> meter.getMeterNumber();
             case "simnumber", "simno" -> meter.getSimNumber();
             case "manufacturer", "metermanufacturer", "metermanufacturername" ->
-                    meter.getManufacturer() != null ? meter.getManufacturer().getName() : meter.getMeterManufacturerName();
+                    meter.getMeterModel() != null ? meter.getMeterModel().getManufacturer() : meter.getMeterManufacturerName();
             case "meterclass" -> meter.getMeterClass();
             case "category", "metercategory" -> meter.getMeterCategory();
             case "metertype", "type" -> meter.getMeterType();
@@ -1296,7 +1464,7 @@ public class MeterServiceImpl implements MeterService {
             orgId = um.getOrgId();
 
             // Get all manufacturers
-            List<Manufacturer> manufacturers = meterMapper.getManufacturers(um.getOrgId());
+            List<MeterModel> manufacturers = meterModelMapper.findAllByOrgId(um.getOrgId());
 
             return ResponseMap.response(status.getSuccessCode(),  status.getDesc(), manufacturers);
         } catch (Exception exception) {
@@ -1451,11 +1619,19 @@ public class MeterServiceImpl implements MeterService {
                 request.setType("NON-VIRTUAL");
                 request.setOldTariffIndex(mainMeter.getOldTariffIndex());
                 request.setNewTariffIndex(mainMeter.getNewTariffIndex());
+                request.setTariffType(mainMeter.getTariffType());
+                request.setDualOldSgc(mainMeter.getDualOldSgc());
+                request.setDualNewSgc(mainMeter.getDualNewSgc());
+                request.setDualOldKrn(mainMeter.getDualOldKrn());
+                request.setDualNewKrn(mainMeter.getDualNewKrn());
+                request.setDualOldTariffIndex(mainMeter.getDualOldTariffIndex());
+                request.setDualNewTariffIndex(mainMeter.getDualNewTariffIndex());
                 request.setMeterType(mainMeter.getMeterType());
                 request.setMeterClass(mainMeter.getMeterClass());
                 request.setMeterCategory(mainMeter.getMeterCategory());
                 request.setSmartStatus(mainMeter.getSmartStatus());
-                request.setMeterManufacturer(mainMeter.getMeterManufacturer());
+                request.setMeterManufacturer(mainMeter.getMeterModelId());
+                request.setMeterModelId(mainMeter.getMeterModelId());
                 request.setMeterType(mainMeter.getMeterType());
                 request.setMeterId(mainMeter.getId());
                 request.setSimNumber(mainMeter.getSimNumber());
@@ -1789,11 +1965,19 @@ public class MeterServiceImpl implements MeterService {
                 request.setType("NON-VIRTUAL");
                 request.setOldTariffIndex(mainMeter.getOldTariffIndex());
                 request.setNewTariffIndex(mainMeter.getNewTariffIndex());
+                request.setTariffType(mainMeter.getTariffType());
+                request.setDualOldSgc(mainMeter.getDualOldSgc());
+                request.setDualNewSgc(mainMeter.getDualNewSgc());
+                request.setDualOldKrn(mainMeter.getDualOldKrn());
+                request.setDualNewKrn(mainMeter.getDualNewKrn());
+                request.setDualOldTariffIndex(mainMeter.getDualOldTariffIndex());
+                request.setDualNewTariffIndex(mainMeter.getDualNewTariffIndex());
                 request.setMeterType(mainMeter.getMeterType());
                 request.setMeterClass(mainMeter.getMeterClass());
                 request.setMeterCategory(mainMeter.getMeterCategory());
                 request.setSmartStatus(mainMeter.getSmartStatus());
-                request.setMeterManufacturer(mainMeter.getMeterManufacturer());
+                request.setMeterManufacturer(mainMeter.getMeterModelId());
+                request.setMeterModelId(mainMeter.getMeterModelId());
                 request.setMeterType(mainMeter.getMeterType());
                 request.setMeterId(mainMeter.getId());
                 request.setSimNumber(mainMeter.getSimNumber());
@@ -2083,6 +2267,10 @@ public class MeterServiceImpl implements MeterService {
 
             HandlePermission.perm(nodeType);
 
+            System.out.println("meterVersionId "+meterVersionId);
+            System.out.println("getOrgId "+user.getOrgId());
+            System.out.println("nodeId "+nodeId);
+
             Meter meter = meterMapper.findByIdApproveVersion(meterVersionId, user.getOrgId(), nodeId);
 
             if (meter == null) {
@@ -2132,17 +2320,17 @@ public class MeterServiceImpl implements MeterService {
         meter.setOrgId(user.getOrgId());
         meter.setApproveBy(user.getId());
 
-        if (meter.getMdMeterInfo() != null) {
-            meter.getMdMeterInfo().setMeterId(meterVersionId);
-            meter.getMdMeterInfo().setOrgId(user.getOrgId());
-            meter.getMdMeterInfo().setApproveBy(user.getId());
+        if (meter.getMeterModel() != null) {
+//            meter.getMdMeterInfo().setMeterId(meterVersionId);
+            meter.getMeterModel().setOrgId(user.getOrgId());
+            meter.getMeterModel().setApproveBy(user.getId());
         }
 
-        if (meter.getSmartMeterInfo() != null) {
-            meter.getSmartMeterInfo().setMeterId(meterVersionId);
-            meter.getSmartMeterInfo().setOrgId(user.getOrgId());
-            meter.getSmartMeterInfo().setApproveBy(user.getId());
-        }
+//        if (meter.getSmartMeterInfo() != null) {
+//            meter.getSmartMeterInfo().setMeterId(meterVersionId);
+//            meter.getSmartMeterInfo().setOrgId(user.getOrgId());
+//            meter.getSmartMeterInfo().setApproveBy(user.getId());
+//        }
     }
 
     private void handleApproval(Meter meter, UserModel user, String approveStatus) {
@@ -2398,36 +2586,21 @@ public class MeterServiceImpl implements MeterService {
     }
 
     private void approveMDMeterInfo(Meter meter) {
-        int updateMDInfoApproval, mdInfoApproval;
+        int mdInfoApproval;
         meter.getMdMeterInfo().setMeterStage(meter.getMeterStage());
         mdInfoApproval = meterMapper.approveMDMeterInfoVersion(meter.getMdMeterInfo());
-        MDMeterInfo check = meterMapper.getMDMeterInfo(meter.getMeterId());
-        if (check == null) {
-            updateMDInfoApproval = meterMapper.insertMDMeterInfo(meter.getMdMeterInfo());
-        } else if(meter.getMdMeterInfo() != null){
-            updateMDInfoApproval = meterMapper.updateMDMeterInfo(meter.getMdMeterInfo());
-        } else {
-            return;
-        }
-        if (updateMDInfoApproval == 0 || mdInfoApproval == 0) {
+        int modelUpdated = meterMapper.applyMDMeterModelVersion(meter.getMeterId(), meter.getOrgId());
+        if (modelUpdated == 0 || mdInfoApproval == 0) {
             throw new GlobalExceptionHandler.NotFoundException(meterName + " " + status.getUpdateFailureDesc());
         }
     }
 
     private void approveSmartMeterInfo(Meter meter) {
-        int updateMDInfoApproval, mdInfoApproval;
+        int mdInfoApproval;
         meter.getSmartMeterInfo().setMeterStage(meter.getMeterStage());
         mdInfoApproval = meterMapper.approveSmartMeterInfoVersion(meter.getSmartMeterInfo());
-        SmartMeterInfo check = meterMapper.getSmartMeter(meter.getMeterId());
-        if (check == null) {
-            updateMDInfoApproval = meterMapper.insertSmartMeterInfo(meter.getSmartMeterInfo());
-        } else if(meter.getSmartMeterInfo() != null){
-            updateMDInfoApproval = meterMapper.updateSmartMeterInfo(meter.getSmartMeterInfo());
-        }
-        else {
-           return;
-        }
-        if (updateMDInfoApproval == 0 || mdInfoApproval == 0) {
+        int modelUpdated = meterMapper.applySmartMeterModelVersion(meter.getMeterId(), meter.getOrgId());
+        if (modelUpdated == 0 || mdInfoApproval == 0) {
             throw new GlobalExceptionHandler.NotFoundException(meterName + " " + status.getUpdateFailureDesc());
         }
     }
@@ -3480,15 +3653,17 @@ public class MeterServiceImpl implements MeterService {
                 .toList();
 
         if(!updateMDMeterInfo.isEmpty()){
-            System.out.println("UPDATE missing MD meter info");
-            meterMapper.updateMDMeterInfoFromVersion(prepaidMeters, user.getOrgId());
-            meterMapper.updateBulkMDMeterInfoVersion(prepaidMeters);
+            for (Meter meter : updateMDMeterInfo) {
+                meterMapper.applyMDMeterModelVersion(meter.getMeterId(), user.getOrgId());
+            }
+            meterMapper.updateBulkMDMeterInfoVersion(updateMDMeterInfo);
         }
 
         if(!updateSmartMeterInfo.isEmpty()){
-            System.out.println("UPDATE missing smart meter info");
-            meterMapper.updateSmartMeterInfoFromVersion(prepaidMeters, user.getOrgId());
-            meterMapper.updateBulkSmartMeterInfoVersion(prepaidMeters);
+            for (Meter meter : updateSmartMeterInfo) {
+                meterMapper.applySmartMeterModelVersion(meter.getMeterId(), user.getOrgId());
+            }
+            meterMapper.updateBulkSmartMeterInfoVersion(updateSmartMeterInfo);
         }
 
         if(!locationToUpdate.isEmpty()){
@@ -3772,11 +3947,11 @@ public class MeterServiceImpl implements MeterService {
 
     /** Update or insert approved child meter data */
     private void updateChildMeterData(List<Meter> batch, UserModel user) {
-        List<MDMeterInfo> mdList = new ArrayList<>();
-        List<SmartMeterInfo> smartList = new ArrayList<>();
+        List<MeterModel> mdList = new ArrayList<>();
+        List<MeterModel> smartList = new ArrayList<>();
         List<PaymentMode> prepaidList = new ArrayList<>();
-        List<MDMeterInfo> newMDMeters = new ArrayList<>();
-        List<SmartMeterInfo> newSmartMeters = new ArrayList<>();
+        List<MeterModel> newMDMeters = new ArrayList<>();
+        List<MeterModel> newSmartMeters = new ArrayList<>();
         System.out.println(">>>>>>>>>>>> updateChildMeterData");
         for (Meter meter : batch) {
             if (meter.getMdMeterInfo() != null) {
@@ -3802,14 +3977,21 @@ public class MeterServiceImpl implements MeterService {
         if (!mdList.isEmpty()) meterMapper.batchApproveMDMeterInfo(mdList);
         if (!smartList.isEmpty()) meterMapper.batchApproveSmartMeterInfo(smartList);
 
-        // Insert new ones into main tables
-        if (!newMDMeters.isEmpty()) {
-            meterMapper.batchApproveMDMeterInfo(newMDMeters);
-            meterMapper.insertBatchApproveMDMeterInfo(newMDMeters);
+        // Approve staged version rows, then copy their fields into the linked
+        // MeterModel. The legacy current-info tables are intentionally not written.
+        for (MeterModel info : newMDMeters) {
+            meterMapper.batchApproveMDMeterInfo(List.of(info));
+            meterMapper.applyMDMeterModelVersion(info.getMeterId(), user.getOrgId());
         }
-        if (!newSmartMeters.isEmpty()) {
-            meterMapper.batchApproveSmartMeterInfo(newSmartMeters);
-            meterMapper.insertBatchApproveSmartMeterInfo(newSmartMeters);
+        for (MeterModel info : mdList) {
+            meterMapper.applyMDMeterModelVersion(info.getMeterId(), user.getOrgId());
+        }
+        for (MeterModel info : newSmartMeters) {
+            meterMapper.batchApproveSmartMeterInfo(List.of(info));
+            meterMapper.applySmartMeterModelVersion(info.getMeterId(), user.getOrgId());
+        }
+        for (MeterModel info : smartList) {
+            meterMapper.applySmartMeterModelVersion(info.getMeterId(), user.getOrgId());
         }
     }
 
@@ -3918,14 +4100,15 @@ public class MeterServiceImpl implements MeterService {
         // ------------------------------------------
         // Load Manufacturers
         // ------------------------------------------
-        List<Manufacturer> manufacturers = meterMapper.getManufacturers(user.getOrgId());
-        Map<String, UUID> manufacturerNameToId = manufacturers.stream()
+        List<MeterModel> manufacturers = meterModelMapper.findAllByOrgId(user.getOrgId());
+        Map<String, MeterModel> serialNoToModel = manufacturers.stream()
                 .collect(Collectors.toMap(
-                        m -> m.getName().trim().toLowerCase(),
-                        Manufacturer::getId
+                        m -> m.getSerialNo().trim().toLowerCase(),
+                        Function.identity(),
+                        (first, ignored) -> first
                 ));
 
-        if(manufacturerNameToId.isEmpty()) {
+        if(serialNoToModel.isEmpty()) {
             throw new GlobalExceptionHandler.PartialFailureException(
                     "Meters upload failed - manufacturer not found",
                     result
@@ -4034,7 +4217,6 @@ public class MeterServiceImpl implements MeterService {
 
                 String meterNumber = meter.getMeterNumber();
                 String simNumber = meter.getSimNumber();
-                String manufacturer = meter.getMeterManufacturerName();
 
                 if (meterNumber == null || meterNumber.trim().isEmpty()) {
                     GenericResp resp = new GenericResp();
@@ -4070,16 +4252,15 @@ public class MeterServiceImpl implements MeterService {
                     continue;
                 }
 
-                if (manufacturer == null ||
-                        !manufacturerNameToId.containsKey(manufacturer.trim().toLowerCase())) {
+                if (!serialNoToModel.containsKey(meterNumber.toLowerCase())) {
 
                     GenericResp resp = new GenericResp();
                     resp.setId(meterNumber);
-                    resp.setMessage("Manufacturer does not exist: " + manufacturer);
-                    resp.setData(manufacturer);
+                    resp.setMessage("No meter model found for serial number: " + meterNumber);
+                    resp.setData(meterNumber);
                     failedRecords.add(resp);
                     iterator.remove();
-//                    continue;
+                    continue;
                 }
             }
 
@@ -4088,12 +4269,12 @@ public class MeterServiceImpl implements MeterService {
             }
 
             try {
-                insertBatchTransactional(batch, user, manufacturerNameToId, failedRecords);
+                insertBatchTransactional(batch, user, serialNoToModel, failedRecords);
                 successCount += batch.size();
             } catch (Exception e) {
                 log.warn("Batch {} failed — retrying sub batch upload", (i / batchSize) + 1);
                 // Attempt smaller sub-batches to isolate failure
-                successCount += insertSubBatchTransactional(batch, user, manufacturerNameToId, failedRecords);
+                successCount += insertSubBatchTransactional(batch, user, serialNoToModel, failedRecords);
             }
         }
 
@@ -4118,9 +4299,9 @@ public class MeterServiceImpl implements MeterService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
-    public void insertBatchTransactional(List<Meter> batch, UserModel user,  Map<String, UUID> manufacturerNameToId, List<GenericResp> failedRecords) {
+    public void insertBatchTransactional(List<Meter> batch, UserModel user,  Map<String, MeterModel> serialNoToModel, List<GenericResp> failedRecords) {
 
-        prepareMeters(batch, user, manufacturerNameToId, failedRecords);
+        prepareMeters(batch, user, serialNoToModel, failedRecords);
 
         // ABSOLUTE SAFETY CHECK
 //        batch.removeIf(m -> m.getMeterManufacturer() == null);
@@ -4145,7 +4326,7 @@ public class MeterServiceImpl implements MeterService {
         auditBatch(batch, user, "Meter created");
     }
 
-    public int insertSubBatchTransactional(List<Meter> batch, UserModel user,  Map<String, UUID> manufacturerNameToId, List<GenericResp> failedRecords) {
+    public int insertSubBatchTransactional(List<Meter> batch, UserModel user,  Map<String, MeterModel> serialNoToModel, List<GenericResp> failedRecords) {
         int successCount = 0;
         int subBatchSize = 100;
 
@@ -4156,7 +4337,7 @@ public class MeterServiceImpl implements MeterService {
             List<Meter> subBatch = new ArrayList<>(batch.subList(i, end));
 
             try {
-                insertBatchTransactional(subBatch, user, manufacturerNameToId, failedRecords);
+                insertBatchTransactional(subBatch, user, serialNoToModel, failedRecords);
                 successCount += subBatch.size();
             } catch (Exception e) {
                 log.warn("Sub-batch failed (size={}): {}", subBatch.size(), e.getMessage());
@@ -4214,7 +4395,7 @@ public class MeterServiceImpl implements MeterService {
     private void prepareMeters(
             List<Meter> batch,
             UserModel user,
-            Map<String, UUID> manufacturerNameToId,
+            Map<String, MeterModel> serialNoToModel,
             List<GenericResp> failedRecords
     ) {
         Iterator<Meter> iterator = batch.iterator();
@@ -4234,11 +4415,11 @@ public class MeterServiceImpl implements MeterService {
 //            }
 
             // --- Validate and set Manufacturer ID ---
-            String manuName = meter.getMeterManufacturerName();
-            if (manuName == null || manuName.trim().isBlank()) {
+            String serialNo = meter.getMeterNumber();
+            if (serialNo == null || serialNo.trim().isBlank()) {
                 GenericResp resp = new GenericResp();
                 resp.setId(meter.getMeterNumber());
-                resp.setMessage("Missing manufacturer name");
+                resp.setMessage("Missing meter number");
                 resp.setData(meter.getMeterNumber());
 
                 failedRecords.add(resp);
@@ -4246,11 +4427,11 @@ public class MeterServiceImpl implements MeterService {
                 continue;
             }
 
-            UUID manuId = manufacturerNameToId.get(manuName.trim().toLowerCase());
-            if (manuId == null) {
+            MeterModel meterModel = serialNoToModel.get(serialNo.trim().toLowerCase());
+            if (meterModel == null) {
                 GenericResp resp = new GenericResp();
                 resp.setId(meter.getMeterNumber());
-                resp.setMessage("Invalid manufacturer: "+manuName);
+                resp.setMessage("No meter model found for serial number: " + serialNo);
                 resp.setData(meter.getMeterNumber());
 
                 failedRecords.add(resp);
@@ -4259,7 +4440,32 @@ public class MeterServiceImpl implements MeterService {
                 continue;
             }
 
-            meter.setMeterManufacturer(manuId);
+            meter.setMeterModelId(meterModel.getId());
+
+            // The `model` payload argument must be the manufacturer of the resolved meter model.
+            String modelParam = meter.getModel() == null ? "" : meter.getModel().trim();
+            if (modelParam.isEmpty()) {
+                GenericResp resp = new GenericResp();
+                resp.setId(meter.getMeterNumber());
+                resp.setMessage("Model field is required");
+                resp.setData(meter.getMeterNumber());
+
+                failedRecords.add(resp);
+                iterator.remove();
+                continue;
+            }
+
+            if (meterModel.getManufacturer() == null
+                    || !modelParam.equalsIgnoreCase(meterModel.getManufacturer().trim())) {
+                GenericResp resp = new GenericResp();
+                resp.setId(meter.getMeterNumber());
+                resp.setMessage("Model '" + modelParam + "' does not match the manufacturer of the selected meter model");
+                resp.setData(meter.getMeterNumber());
+
+                failedRecords.add(resp);
+                iterator.remove();
+                continue;
+            }
 
             String validationError = validateRequiredFields(meter);
 
@@ -4267,6 +4473,21 @@ public class MeterServiceImpl implements MeterService {
                 GenericResp resp = new GenericResp();
                 resp.setId(String.valueOf(meter.getMeterNumber()));
                 resp.setMessage(validationError);
+                resp.setData(meter.getMeterNumber());
+
+                failedRecords.add(resp);
+                iterator.remove();
+                continue;
+            }
+
+            // Single/dual tariff rule for uploads: the template carries no tariff columns, so an
+            // absent tariff_type defaults to 'single' and every dual_* field is forced to null.
+            try {
+                normalizeAndValidateTariff(meter);
+            } catch (Exception ex) {
+                GenericResp resp = new GenericResp();
+                resp.setId(String.valueOf(meter.getMeterNumber()));
+                resp.setMessage(ex.getMessage());
                 resp.setData(meter.getMeterNumber());
 
                 failedRecords.add(resp);
@@ -4322,6 +4543,7 @@ public class MeterServiceImpl implements MeterService {
         if (meter.getNewKrn() == null || meter.getNewKrn().trim().isEmpty()) return "New krn index is required";
         if (meter.getOldSgc() == null || meter.getOldSgc().trim().isEmpty()) return "Old sgc index is required";
         if (meter.getNewSgc() == null || meter.getNewSgc().trim().isEmpty()) return "New sgc index is required";
+        if (meter.getModel() == null || meter.getModel().trim().isEmpty()) return "Model is required";
 
         if(meter.getSmartStatus()){
             if (meter.getSmartMeterInfo().getMeterModel() == null || meter.getSmartMeterInfo().getMeterModel().trim().isEmpty()) return "Meter model is required";
@@ -4331,20 +4553,20 @@ public class MeterServiceImpl implements MeterService {
         }
 
         if(meter.getMeterClass().equalsIgnoreCase("MD")){
-            if (meter.getMdMeterInfo().getCtRatioNum() == null || meter.getMdMeterInfo().getCtRatioNum().trim().isEmpty()) return "CT ration num is required";
-            if (meter.getMdMeterInfo().getCtRatioDenom() == null || meter.getMdMeterInfo().getCtRatioDenom().trim().isEmpty()) return "CT ration denom is required";
-            if (meter.getMdMeterInfo().getVoltRatioNum() == null || meter.getMdMeterInfo().getVoltRatioNum().trim().isEmpty()) return "Volt ration num is required";
-            if (meter.getMdMeterInfo().getVoltRatioDenom() == null || meter.getMdMeterInfo().getVoltRatioDenom().trim().isEmpty()) return "Volt ratio denom is required";
-            if (meter.getMdMeterInfo().getMeterRating() == null || meter.getMdMeterInfo().getMeterRating().trim().isEmpty()) return "Meter rating is required";
-            if (meter.getMdMeterInfo().getInitialReading() == null || meter.getMdMeterInfo().getInitialReading().trim().isEmpty()) return "Initial reading is required";
+            if (meter.getMdMeterInfo().getCtRationNumerator() == null) return "CT ration num is required";
+            if (meter.getMdMeterInfo().getCtRationDenominator() == null) return "CT ration denom is required";
+            if (meter.getMdMeterInfo().getVtRationNumerator() == null) return "Volt ration num is required";
+            if (meter.getMdMeterInfo().getVtRationDenominator() == null) return "Volt ratio denom is required";
+            if (meter.getMdMeterInfo().getRating() == null) return "Meter rating is required";
+            if (meter.getMdMeterInfo().getInitialReading() == null) return "Initial reading is required";
             if (meter.getMdMeterInfo().getDial() == null || meter.getMdMeterInfo().getDial().trim().isEmpty()) return "Dial is required";
         }
         return null;
     }
 
     private void insertChildMeterData(List<Meter> batch, UserModel user) {
-        List<SmartMeterInfo> smartInfos = new ArrayList<>();
-        List<MDMeterInfo> mdInfos = new ArrayList<>();
+        List<MeterModel> smartInfos = new ArrayList<>();
+        List<MeterModel> mdInfos = new ArrayList<>();
 
         for (Meter m : batch) {
             if (m.getSmartMeterInfo() != null) {
@@ -4357,21 +4579,20 @@ public class MeterServiceImpl implements MeterService {
                 smartInfos.add(m.getSmartMeterInfo());
             }
             if (m.getMdMeterInfo() != null) {
-                double ctRatioNumerator = Double.parseDouble(m.getMdMeterInfo().getCtRatioNum());
-                double ctRatioDenominator = Double.parseDouble(m.getMdMeterInfo().getCtRatioDenom());
-                double vtRatioNumerator = Double.parseDouble(m.getMdMeterInfo().getVoltRatioNum());
-                double vtRatioDenominator = Double.parseDouble(m.getMdMeterInfo().getVoltRatioDenom());
-                double multiplier = (ctRatioNumerator / ctRatioDenominator) * (vtRatioNumerator / vtRatioDenominator);
-                BigDecimal rounded = BigDecimal.valueOf(multiplier).setScale(2, RoundingMode.HALF_UP);
+                MeterModel md = m.getMdMeterInfo();
+                requirePositiveRatio(md.getCtRationNumerator(), "CT ratio numerator");
+                requirePositiveRatio(md.getCtRationDenominator(), "CT ratio denominator");
+                requirePositiveRatio(md.getVtRationNumerator(), "VT ratio numerator");
+                requirePositiveRatio(md.getVtRationDenominator(), "VT ratio denominator");
 
-                m.getMdMeterInfo().setMeterId(m.getId());
-                m.getMdMeterInfo().setCreatedBy(user.getId());
-                m.getMdMeterInfo().setOrgId(user.getOrgId());
-                m.getMdMeterInfo().setMeterStage("Pending-created");
-                m.getMdMeterInfo().setDescription("Newly Added");
-                m.getMdMeterInfo().setMultiplier(rounded.toString());
+                md.setMeterId(m.getId());
+                md.setCreatedBy(user.getId());
+                md.setOrgId(user.getOrgId());
+                md.setMeterStage("Pending-created");
+                md.setDescription("Newly Added");
+                md.setMultiplier(computeMultiplier(md));
 
-                mdInfos.add(m.getMdMeterInfo());
+                mdInfos.add(md);
             }
         }
 
@@ -4432,6 +4653,8 @@ public class MeterServiceImpl implements MeterService {
                 meter.setMeterCategory(record.get("meterCategory".trim()));
                 meter.setMeterClass(record.get("meterClass".trim()));
                 meter.setMeterManufacturerName(record.get("meterManufacturerName".trim()));
+                // Model parameter for validation: manufacturer on the meter model entity.
+                meter.setModel(record.get("meterManufacturerName".trim()));
                 meter.setMeterType(record.get("meterType".trim()));
                 meter.setOldSgc(record.get("oldSgc".trim()));
                 meter.setNewSgc(record.get("newSgc".trim()));
@@ -4446,7 +4669,7 @@ public class MeterServiceImpl implements MeterService {
                 // Handle smart meter info
                 if (isSmart) {
                     if (meter.getSmartMeterInfo() == null) {
-                        meter.setSmartMeterInfo(new SmartMeterInfo());
+                        meter.setSmartMeterInfo(new MeterModel());
                     }
                     meter.getSmartMeterInfo().setMeterModel(record.get("meterModel".trim()));
                     meter.getSmartMeterInfo().setProtocol(record.get("protocol".trim()));
@@ -4458,18 +4681,18 @@ public class MeterServiceImpl implements MeterService {
                 String meterClass = record.get("meterClass".trim());
                 if ("MD".equalsIgnoreCase(meterClass)) { // or whatever condition applies
                     if (meter.getMdMeterInfo() == null) {
-                        meter.setMdMeterInfo(new MDMeterInfo());
+                        meter.setMdMeterInfo(new MeterModel());
                     }
-                    meter.getMdMeterInfo().setCtRatioNum(record.get("ctRatioNum".trim()));
-                    meter.getMdMeterInfo().setCtRatioDenom(record.get("ctRatioDenom".trim()));
-                    meter.getMdMeterInfo().setVoltRatioNum(record.get("voltRatioNum".trim()));
-                    meter.getMdMeterInfo().setVoltRatioDenom(record.get("voltRatioDenom".trim()));
-                    meter.getMdMeterInfo().setMultiplier(record.get("multiplier".trim()));
-                    meter.getMdMeterInfo().setMeterRating(record.get("meterRating".trim()));
-                    meter.getMdMeterInfo().setInitialReading(record.get("initialReading".trim()));
+                    meter.getMdMeterInfo().setCtRationNumerator(parseDecimal(record.get("ctRatioNum".trim()), "CT ratio numerator"));
+                    meter.getMdMeterInfo().setCtRationDenominator(parseDecimal(record.get("ctRatioDenom".trim()), "CT ratio denominator"));
+                    meter.getMdMeterInfo().setVtRationNumerator(parseDecimal(record.get("voltRatioNum".trim()), "VT ratio numerator"));
+                    meter.getMdMeterInfo().setVtRationDenominator(parseDecimal(record.get("voltRatioDenom".trim()), "VT ratio denominator"));
+                    meter.getMdMeterInfo().setMultiplier(parseDecimal(record.get("multiplier".trim()), "Multiplier"));
+                    meter.getMdMeterInfo().setRating(parseDecimal(record.get("meterRating".trim()), "Meter rating"));
+                    meter.getMdMeterInfo().setInitialReading(parseDecimal(record.get("initialReading".trim()), "Initial reading"));
                     meter.getMdMeterInfo().setDial(record.get("dial".trim()));
-                    meter.getMdMeterInfo().setLatitude(record.get("latitude".trim()));
-                    meter.getMdMeterInfo().setLongitude(record.get("longitude".trim()));
+                    meter.getMdMeterInfo().setLatitude(parseDecimal(record.get("latitude".trim()), "Latitude"));
+                    meter.getMdMeterInfo().setLongitude(parseDecimal(record.get("longitude".trim()), "Longitude"));
                 }
 
                 meters.add(meter);
@@ -4500,6 +4723,8 @@ public class MeterServiceImpl implements MeterService {
                 meter.setMeterCategory(getStringCellValue(row.getCell(2)));
                 meter.setMeterClass(getStringCellValue(row.getCell(3)));
                 meter.setMeterManufacturerName(getStringCellValue(row.getCell(4)));
+                // Model parameter for validation: manufacturer on the meter model entity.
+                meter.setModel(getStringCellValue(row.getCell(4)));
                 meter.setMeterType(getStringCellValue(row.getCell(5)));
 
                 meter.setOldSgc(getStringCellValue(row.getCell(6)));
@@ -4516,7 +4741,7 @@ public class MeterServiceImpl implements MeterService {
                 // Smart meter info
                 if (isSmart) {
                     if (meter.getSmartMeterInfo() == null) {
-                        meter.setSmartMeterInfo(new SmartMeterInfo());
+                        meter.setSmartMeterInfo(new MeterModel());
                     }
                     meter.getSmartMeterInfo().setMeterModel(getStringCellValue(row.getCell(13)));
                     meter.getSmartMeterInfo().setProtocol(getStringCellValue(row.getCell(14)));
@@ -4528,18 +4753,17 @@ public class MeterServiceImpl implements MeterService {
                 String meterClass = meter.getMeterClass();
                 if ("MD".equalsIgnoreCase(meterClass)) {
                     if (meter.getMdMeterInfo() == null) {
-                        meter.setMdMeterInfo(new MDMeterInfo());
+                        meter.setMdMeterInfo(new MeterModel());
                     }
-                    meter.getMdMeterInfo().setCtRatioNum(getStringCellValue(row.getCell(17)));
-                    meter.getMdMeterInfo().setCtRatioDenom(getStringCellValue(row.getCell(18)));
-                    meter.getMdMeterInfo().setVoltRatioNum(getStringCellValue(row.getCell(19)));
-                    meter.getMdMeterInfo().setVoltRatioDenom(getStringCellValue(row.getCell(20)));
-//                    meter.getMdMeterInfo().setMultiplier(getStringCellValue(row.getCell(21)));
-                    meter.getMdMeterInfo().setMeterRating(getStringCellValue(row.getCell(21)));
-                    meter.getMdMeterInfo().setInitialReading(getStringCellValue(row.getCell(22)));
+                    meter.getMdMeterInfo().setCtRationNumerator(parseDecimal(getStringCellValue(row.getCell(17)), "CT ratio numerator"));
+                    meter.getMdMeterInfo().setCtRationDenominator(parseDecimal(getStringCellValue(row.getCell(18)), "CT ratio denominator"));
+                    meter.getMdMeterInfo().setVtRationNumerator(parseDecimal(getStringCellValue(row.getCell(19)), "VT ratio numerator"));
+                    meter.getMdMeterInfo().setVtRationDenominator(parseDecimal(getStringCellValue(row.getCell(20)), "VT ratio denominator"));
+                    meter.getMdMeterInfo().setRating(parseDecimal(getStringCellValue(row.getCell(21)), "Meter rating"));
+                    meter.getMdMeterInfo().setInitialReading(parseDecimal(getStringCellValue(row.getCell(22)), "Initial reading"));
                     meter.getMdMeterInfo().setDial(getStringCellValue(row.getCell(23)));
-                    meter.getMdMeterInfo().setLatitude(getStringCellValue(row.getCell(24)));
-                    meter.getMdMeterInfo().setLongitude(getStringCellValue(row.getCell(25)));
+                    meter.getMdMeterInfo().setLatitude(parseDecimal(getStringCellValue(row.getCell(24)), "Latitude"));
+                    meter.getMdMeterInfo().setLongitude(parseDecimal(getStringCellValue(row.getCell(25)), "Longitude"));
                 }
 
                 meters.add(meter);
@@ -4587,7 +4811,7 @@ public class MeterServiceImpl implements MeterService {
                 row.createCell(2).setCellValue(meter.getSimNumber());
                 row.createCell(3).setCellValue(meter.getOldSgc());
                 row.createCell(4).setCellValue(meter.getNewSgc());
-                row.createCell(5).setCellValue(meter.getManufacturer().getName());
+                row.createCell(5).setCellValue(meter.getMeterModel() == null ? "" : meter.getMeterModel().getManufacturer());
                 row.createCell(6).setCellValue(meter.getMeterClass());
                 row.createCell(7).setCellValue(meter.getMeterCategory());
                 row.createCell(8).setCellValue(meter.getMeterStage());
@@ -5827,6 +6051,9 @@ public class MeterServiceImpl implements MeterService {
                 meter.setFixedEnergy(req.getFixedEnergy());
                 meter.setMeterCategory("Postpaid");
 
+                // Virtual meters carry no tariff payload: default to 'single' with null duals.
+                normalizeAndValidateTariff(meter);
+
                 // === New fields ===
                 if (meter.getMeterAssignLocation() == null) {
                     meter.setMeterAssignLocation(new MeterAssignLocation());
@@ -6604,34 +6831,63 @@ public class MeterServiceImpl implements MeterService {
         if (!Objects.equals(oldMeter.getNewTariffIndex(), newMeter.getNewTariffIndex())) {
             changes.append(String.format("new tariff index: '%s' → '%s' ", oldMeter.getNewTariffIndex(), newMeter.getNewTariffIndex()));
         }
+
+        if (!Objects.equals(oldMeter.getTariffType(), newMeter.getTariffType())) {
+            changes.append(String.format("tariff type: '%s' → '%s' ", oldMeter.getTariffType(), newMeter.getTariffType()));
+        }
+
+        if (!Objects.equals(oldMeter.getDualOldSgc(), newMeter.getDualOldSgc())) {
+            changes.append(String.format("dual old sgc: '%s' → '%s' ", oldMeter.getDualOldSgc(), newMeter.getDualOldSgc()));
+        }
+
+        if (!Objects.equals(oldMeter.getDualNewSgc(), newMeter.getDualNewSgc())) {
+            changes.append(String.format("dual new sgc: '%s' → '%s' ", oldMeter.getDualNewSgc(), newMeter.getDualNewSgc()));
+        }
+
+        if (!Objects.equals(oldMeter.getDualOldKrn(), newMeter.getDualOldKrn())) {
+            changes.append(String.format("dual old krn: '%s' → '%s' ", oldMeter.getDualOldKrn(), newMeter.getDualOldKrn()));
+        }
+
+        if (!Objects.equals(oldMeter.getDualNewKrn(), newMeter.getDualNewKrn())) {
+            changes.append(String.format("dual new krn: '%s' → '%s' ", oldMeter.getDualNewKrn(), newMeter.getDualNewKrn()));
+        }
+
+        if (!Objects.equals(oldMeter.getDualOldTariffIndex(), newMeter.getDualOldTariffIndex())) {
+            changes.append(String.format("dual old tariff index: '%s' → '%s' ", oldMeter.getDualOldTariffIndex(), newMeter.getDualOldTariffIndex()));
+        }
+
+        if (!Objects.equals(oldMeter.getDualNewTariffIndex(), newMeter.getDualNewTariffIndex())) {
+            changes.append(String.format("dual new tariff index: '%s' → '%s' ", oldMeter.getDualNewTariffIndex(), newMeter.getDualNewTariffIndex()));
+        }
+
         return changes.toString();
     }
 
-    private String buildMDMeterInfoChangeDescription(MDMeterInfo oldMeter, MDMeterInfo newMeter) {
+    private String buildMDMeterInfoChangeDescription(MeterModel oldMeter, MeterModel newMeter) {
         StringBuilder changes = new StringBuilder("Edited MD meter ");
 
-        if (!Objects.equals(oldMeter.getCtRatioNum(), newMeter.getCtRatioNum())) {
-            changes.append(String.format("ct ratio num: '%s' → '%s' ", oldMeter.getCtRatioNum(), newMeter.getCtRatioNum()));
+        if (!Objects.equals(oldMeter.getCtRationNumerator(), newMeter.getCtRationNumerator())) {
+            changes.append(String.format("ct ratio num: '%s' → '%s' ", oldMeter.getCtRationNumerator(), newMeter.getCtRationNumerator()));
         }
 
-        if (!Objects.equals(oldMeter.getCtRatioDenom(), newMeter.getCtRatioDenom())) {
-            changes.append(String.format("ct ratio denom: '%s' → '%s' ", oldMeter.getCtRatioDenom(), newMeter.getCtRatioDenom()));
+        if (!Objects.equals(oldMeter.getCtRationDenominator(), newMeter.getCtRationDenominator())) {
+            changes.append(String.format("ct ratio denom: '%s' → '%s' ", oldMeter.getCtRationDenominator(), newMeter.getCtRationDenominator()));
         }
 
-        if (!Objects.equals(oldMeter.getVoltRatioNum(), newMeter.getVoltRatioNum())) {
-            changes.append(String.format("volt ratio num: '%s' → '%s' ", oldMeter.getVoltRatioNum(), newMeter.getVoltRatioNum()));
+        if (!Objects.equals(oldMeter.getVtRationNumerator(), newMeter.getVtRationNumerator())) {
+            changes.append(String.format("volt ratio num: '%s' → '%s' ", oldMeter.getVtRationNumerator(), newMeter.getVtRationNumerator()));
         }
 
-        if (!Objects.equals(oldMeter.getVoltRatioDenom(), newMeter.getVoltRatioDenom())) {
-            changes.append(String.format("volt ratio denom: '%s' → '%s' ", oldMeter.getVoltRatioDenom(), newMeter.getVoltRatioDenom()));
+        if (!Objects.equals(oldMeter.getVtRationDenominator(), newMeter.getVtRationDenominator())) {
+            changes.append(String.format("volt ratio denom: '%s' → '%s' ", oldMeter.getVtRationDenominator(), newMeter.getVtRationDenominator()));
         }
 
         if (!Objects.equals(oldMeter.getMultiplier(), newMeter.getMultiplier())) {
             changes.append(String.format("multiplier: '%s' → '%s' ", oldMeter.getMultiplier(), newMeter.getMultiplier()));
         }
 
-        if (!Objects.equals(oldMeter.getMeterRating(), newMeter.getMeterRating())) {
-            changes.append(String.format("reading: '%s' → '%s' ", oldMeter.getMeterRating(), newMeter.getMeterRating()));
+        if (!Objects.equals(oldMeter.getRating(), newMeter.getRating())) {
+            changes.append(String.format("reading: '%s' → '%s' ", oldMeter.getRating(), newMeter.getRating()));
         }
 
         if (!Objects.equals(oldMeter.getInitialReading(), newMeter.getInitialReading())) {
@@ -6653,7 +6909,7 @@ public class MeterServiceImpl implements MeterService {
         return changes.toString();
     }
 
-    private String buildSmartMeterInfoChangeDescription(SmartMeterInfo smartMeter, SmartMeterInfo newMeter) {
+    private String buildSmartMeterInfoChangeDescription(MeterModel smartMeter, MeterModel newMeter) {
         StringBuilder changes = new StringBuilder("Edited smart meter ");
 
         if (!Objects.equals(smartMeter.getMeterModel(), newMeter.getMeterModel())) {

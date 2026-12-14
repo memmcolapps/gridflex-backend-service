@@ -2,7 +2,6 @@ package org.memmcol.gridflexbackendservice.model.hes;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
-import org.memmcol.gridflexbackendservice.model.manufacturer.Manufacturer;
 import org.memmcol.gridflexbackendservice.model.meter.Meter;
 
 import java.io.Serializable;

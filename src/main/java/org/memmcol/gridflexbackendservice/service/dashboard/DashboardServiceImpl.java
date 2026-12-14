@@ -187,9 +187,9 @@ public class DashboardServiceImpl implements  DashboardService{
 
         // Manufacturer list & count summary
         Map<String, Long> manufacturerCounts = filteredMeters.stream()
-                .filter(m -> m.getManufacturer() != null)
+                .filter(m -> m.getMeterModel() != null)
                 .collect(Collectors.groupingBy(
-                        m -> m.getManufacturer().getName(),
+                        m -> m.getMeterModel().getManufacturer(),
                         Collectors.counting()
                 ));
 
