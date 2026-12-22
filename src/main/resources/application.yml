@@ -1,10 +1,8 @@
 server:
   port: 9080
 
-
-
 app:
-  base-path: /${BASE_ADDRESS}
+  base-path: /${BASE_ADDRESS:grid-flex/v1/api}
 #  /api/v1
 #  /grid-flex/v1/api
 
@@ -15,27 +13,28 @@ spring:
       time-zone: Africa/Lagos
 
 odyssey:
-  jwt-secret: ${JWT_SECRET}
+  jwt-secret: ${JWT_SECRET:%^kano&||odyssey^}
 
 security:
   header:
-    key: ${HEADER_KEY}
+    key: ${HEADER_KEY:custom}
   admin:
-    value: ${ADMIN_API_VALUE}
+    value: ${ADMIN_API_VALUE:ab@#1cD3fG!mNXyZ$%Kl78&OH@beeb$}
   user:
-    value: ${USER_API_VALUE}
+    value: ${USER_API_VALUE:UvW$%12xYz!@#9LmNoP&*45QH@beeb&}
   setup:
-    value: ${SETUP_API_VALUE}
+    value: ${SETUP_API_VALUE:Xxynhuh2b33bmuadh&8%js)!kh(h^L1}
 
 #external:
 #  token-gen:
-#    base-url: http://${T_ADDRESS}:${T_PORT}
+#    base-url: http://${T_ADDRESS:169.239.189.91}:${T_PORT:19071}
 #  hes-endpoint:
-#    base-url: http://${HES_ADDRESS}:${PORT}/api
+#    base-url: http://${HES_ADDRESS:127.0.0.1}:${PORT:9072}/api
 #  hes-realtime:
-#    base-url: http://${HES_ADDRESS}:${PORT}/api/realtime
+#    base-url: http://${HES_ADDRESS:127.0.0.1}:${PORT:9072}/api/realtime
 #  dlms-write-ops:
-#    base-url: http://${HES_ADDRESS}:${PORT}/api/dlms
+#    base-url: http://${HES_ADDRESS:127.0.0.1}:${PORT:9072}/api/dlms
+
 
 springdoc:
   api-docs:
@@ -43,8 +42,8 @@ springdoc:
 
   swagger-ui:
     path: /swagger-ui.html
-    config-url: /${DOC_ADDRESS}/api-docs/swagger-config
-    url: /${DOC_ADDRESS}/api-docs
+    config-url: /${DOC_ADDRESS:api/v1/gridflex}/api-docs/swagger-config
+    url: /${DOC_ADDRESS:api/v1/gridflex}/api-docs
 
   packages-to-scan: org.memmcol.gridflexbackendservice.thirdPartyService
 
